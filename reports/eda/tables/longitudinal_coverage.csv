@@ -1,0 +1,9 @@
+table,patients,rows,pct_patients,rows_per_patient
+VS,1120,4632,97.7,4.14
+ECOG,1041,4311,90.8,4.14
+ECG,930,2324,81.2,2.5
+QS1,889,1336,77.6,1.5
+QS2,887,1335,77.4,1.51
+PriorMED,622,1180,54.3,1.9
+PriorRAD,600,738,52.4,1.23
+PriorSUR,725,909,63.3,1.25

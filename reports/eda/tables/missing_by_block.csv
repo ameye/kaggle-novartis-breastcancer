@@ -1,0 +1,10 @@
+,n_cols,mean_missing_pct,any_missing_pct,all_missing_pct
+Baseline demographics/clinical,9.0,1.7,11.3,0.0
+METALOC (6),6.0,0.0,0.0,0.0
+RECSTATUS (3),3.0,9.3,12.6,7.3
+THERAPY (5),5.0,0.0,0.0,0.0
+AEACNRIB,1.0,54.2,54.2,54.2
+SAE counts,57.0,84.8,86.3,0.0
+CTC counts,43.0,66.1,67.6,0.0
+MH counts,97.0,19.7,19.9,0.0
+CM counts,70.0,0.0,0.0,0.0

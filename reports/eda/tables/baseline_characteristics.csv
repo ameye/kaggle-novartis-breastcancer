@@ -1,0 +1,56 @@
+Characteristic,Level,n,"% of 1,146"
+Age group,<50,107,9.3%
+,50-59,257,22.4%
+,60-69,343,29.9%
+,70-79,315,27.5%
+,80+,124,10.8%
+Race/ethnicity,Caucasian,1104,96.3%
+,Black,1,0.1%
+,Asian,4,0.3%
+,Unknown,7,0.6%
+,Other,30,2.6%
+Menopausal status,Pre/peri,119,10.4%
+,Post,1016,88.7%
+,Missing,11,1.0%
+Stage at diagnosis,IA,119,10.4%
+,IIA,212,18.5%
+,IIB,157,13.7%
+,IIIA,111,9.7%
+,IIIB,37,3.2%
+,IIIC,63,5.5%
+,IV,393,34.3%
+,Missing,54,4.7%
+Stage at baseline,IA,1,0.1%
+,IIA,2,0.2%
+,IIB,3,0.3%
+,IIIA,3,0.3%
+,IIIB,9,0.8%
+,IIIC,5,0.4%
+,IV,1113,97.1%
+,Missing,10,0.9%
+Histological grade,well,75,6.5%
+,moderate,692,60.4%
+,poor,277,24.2%
+,undifferentiated,5,0.4%
+,unknown,11,1.0%
+,Missing,86,7.5%
+Metastatic at baseline,1 (yes),1116,97.4%
+,missing,8,0.7%
+Locally advanced at baseline,1 (yes),833,72.7%
+,missing,4,0.3%
+Receptor status 1 (pos),1 (yes),30,2.6%
+,missing,136,11.9%
+Receptor status 2 (pos),1 (yes),918,80.1%
+,missing,93,8.1%
+Receptor status 3 (pos),1 (yes),1040,90.8%
+,missing,90,7.9%
+Therapy 1: SERD (fulvestrant),1 (yes),238,20.8%
+Therapy 2: non-steroidal AI,1 (yes),870,75.9%
+Therapy 3: steroidal AI,1 (yes),61,5.3%
+Therapy 4: chemotherapy,1 (yes),15,1.3%
+Metastatic site 1 (masked),1 (yes),281,24.5%
+Metastatic site 2 (masked),1 (yes),747,65.2%
+Metastatic site 3 (masked),1 (yes),12,1.0%
+Metastatic site 4 (masked),1 (yes),222,19.4%
+Metastatic site 5 (masked),1 (yes),305,26.6%
+Metastatic site 6 (masked),1 (yes),248,21.6%

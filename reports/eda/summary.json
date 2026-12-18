@@ -1,0 +1,741 @@
+{
+  "files": [
+    {
+      "file": "train.csv",
+      "rows": 1146,
+      "cols": 295,
+      "patients": 1146,
+      "dup_rows": 0,
+      "cells_missing_pct": 32.8,
+      "mem_kb": 2705.1
+    },
+    {
+      "file": "test.csv",
+      "rows": 6,
+      "cols": 293,
+      "patients": 6,
+      "dup_rows": 0,
+      "cells_missing_pct": 26.0,
+      "mem_kb": 14.2
+    },
+    {
+      "file": "train/VS.csv",
+      "rows": 4632,
+      "cols": 7,
+      "patients": 1120,
+      "dup_rows": 0,
+      "cells_missing_pct": 9.1,
+      "mem_kb": 511.3
+    },
+    {
+      "file": "train/ECOG.csv",
+      "rows": 4311,
+      "cols": 3,
+      "patients": 1041,
+      "dup_rows": 0,
+      "cells_missing_pct": 0.0,
+      "mem_kb": 341.1
+    },
+    {
+      "file": "train/ECG.csv",
+      "rows": 2324,
+      "cols": 9,
+      "patients": 930,
+      "dup_rows": 0,
+      "cells_missing_pct": 10.0,
+      "mem_kb": 292.9
+    },
+    {
+      "file": "train/QS1.csv",
+      "rows": 1336,
+      "cols": 5,
+      "patients": 889,
+      "dup_rows": 0,
+      "cells_missing_pct": 0.4,
+      "mem_kb": 126.7
+    },
+    {
+      "file": "train/QS2.csv",
+      "rows": 1335,
+      "cols": 4,
+      "patients": 887,
+      "dup_rows": 0,
+      "cells_missing_pct": 0.2,
+      "mem_kb": 116.2
+    },
+    {
+      "file": "train/PriorMED.csv",
+      "rows": 1180,
+      "cols": 7,
+      "patients": 622,
+      "dup_rows": 0,
+      "cells_missing_pct": 14.1,
+      "mem_kb": 130.3
+    },
+    {
+      "file": "train/PriorRAD.csv",
+      "rows": 738,
+      "cols": 5,
+      "patients": 600,
+      "dup_rows": 0,
+      "cells_missing_pct": 2.4,
+      "mem_kb": 70.0
+    },
+    {
+      "file": "train/PriorSUR.csv",
+      "rows": 909,
+      "cols": 3,
+      "patients": 725,
+      "dup_rows": 0,
+      "cells_missing_pct": 0.6,
+      "mem_kb": 72.0
+    },
+    {
+      "file": "test/VS.csv",
+      "rows": 8,
+      "cols": 7,
+      "patients": 6,
+      "dup_rows": 0,
+      "cells_missing_pct": 0.0,
+      "mem_kb": 1.0
+    },
+    {
+      "file": "test/ECOG.csv",
+      "rows": 7,
+      "cols": 3,
+      "patients": 5,
+      "dup_rows": 0,
+      "cells_missing_pct": 0.0,
+      "mem_kb": 0.7
+    },
+    {
+      "file": "test/ECG.csv",
+      "rows": 6,
+      "cols": 9,
+      "patients": 5,
+      "dup_rows": 0,
+      "cells_missing_pct": 11.1,
+      "mem_kb": 0.9
+    },
+    {
+      "file": "test/QS1.csv",
+      "rows": 6,
+      "cols": 5,
+      "patients": 4,
+      "dup_rows": 0,
+      "cells_missing_pct": 0.0,
+      "mem_kb": 0.7
+    },
+    {
+      "file": "test/QS2.csv",
+      "rows": 6,
+      "cols": 4,
+      "patients": 4,
+      "dup_rows": 0,
+      "cells_missing_pct": 0.0,
+      "mem_kb": 0.7
+    },
+    {
+      "file": "test/PriorMED.csv",
+      "rows": 4,
+      "cols": 7,
+      "patients": 4,
+      "dup_rows": 0,
+      "cells_missing_pct": 10.7,
+      "mem_kb": 0.6
+    },
+    {
+      "file": "test/PriorRAD.csv",
+      "rows": 3,
+      "cols": 5,
+      "patients": 3,
+      "dup_rows": 0,
+      "cells_missing_pct": 0.0,
+      "mem_kb": 0.4
+    },
+    {
+      "file": "test/PriorSUR.csv",
+      "rows": 4,
+      "cols": 3,
+      "patients": 4,
+      "dup_rows": 0,
+      "cells_missing_pct": 0.0,
+      "mem_kb": 0.4
+    }
+  ],
+  "n_train": 1146,
+  "n_test_placeholder": 6,
+  "n_features_raw": 291,
+  "event_rate": 0.5288,
+  "n_events": 606,
+  "n_censored": 540,
+  "time_min": 100.0,
+  "time_median": 772.5,
+  "time_max": 2515.0,
+  "time_quantiles": {
+    "p10": 183.0,
+    "p25": 360.5,
+    "p50": 772.5,
+    "p75": 1446.0,
+    "p90": 1868.0
+  },
+  "km_median_pfs": 1108.0,
+  "km_surv_180d": 0.9395,
+  "km_surv_365d": 0.8196,
+  "km_surv_730d": 0.6334,
+  "km_surv_1095d": 0.5023,
+  "km_surv_1460d": 0.4145,
+  "pct_events_by_365": 32.3,
+  "all_zero_cols": [
+    "SAEHLG_10",
+    "SAEHLG_29",
+    "SAEHLG_37",
+    "CMATC_2",
+    "CMATC_3",
+    "CMATC_4",
+    "CMATC_5",
+    "CMATC_6",
+    "CMATC_7",
+    "CMATC_8",
+    "CMATC_9",
+    "CMATC_10",
+    "CMATC_11",
+    "CMATC_13",
+    "CMATC_14",
+    "CMATC_15",
+    "CMATC_16",
+    "CMATC_18",
+    "CMATC_19",
+    "CMATC_22",
+    "CMATC_24",
+    "CMATC_25",
+    "CMATC_27",
+    "CMATC_28",
+    "CMATC_29",
+    "CMATC_30",
+    "CMATC_31",
+    "CMATC_32",
+    "CMATC_33",
+    "CMATC_34",
+    "CMATC_35",
+    "CMATC_38",
+    "CMATC_39",
+    "CMATC_41",
+    "CMATC_42",
+    "CMATC_43",
+    "CMATC_44",
+    "CMATC_45",
+    "CMATC_46",
+    "CMATC_47",
+    "CMATC_48",
+    "CMATC_49",
+    "CMATC_50",
+    "CMATC_51",
+    "CMATC_52",
+    "CMATC_53",
+    "CMATC_54",
+    "CMATC_55",
+    "CMATC_56",
+    "CMATC_58",
+    "CMATC_60",
+    "CMATC_61",
+    "CMATC_63",
+    "CMATC_64",
+    "CMATC_66",
+    "CMATC_67",
+    "CMATC_68",
+    "CMATC_69",
+    "CMATC_70",
+    "THERAPY5"
+  ],
+  "constant_cols": [
+    "STUDYTYPE",
+    "CMATC_2",
+    "CMATC_3",
+    "CMATC_4",
+    "CMATC_5",
+    "CMATC_6",
+    "CMATC_7",
+    "CMATC_8",
+    "CMATC_9",
+    "CMATC_10",
+    "CMATC_11",
+    "CMATC_13",
+    "CMATC_14",
+    "CMATC_15",
+    "CMATC_16",
+    "CMATC_18",
+    "CMATC_19",
+    "CMATC_22",
+    "CMATC_24",
+    "CMATC_25",
+    "CMATC_27",
+    "CMATC_28",
+    "CMATC_29",
+    "CMATC_30",
+    "CMATC_31",
+    "CMATC_32",
+    "CMATC_33",
+    "CMATC_34",
+    "CMATC_35",
+    "CMATC_38",
+    "CMATC_39",
+    "CMATC_41",
+    "CMATC_42",
+    "CMATC_43",
+    "CMATC_44",
+    "CMATC_45",
+    "CMATC_46",
+    "CMATC_47",
+    "CMATC_48",
+    "CMATC_49",
+    "CMATC_50",
+    "CMATC_51",
+    "CMATC_52",
+    "CMATC_53",
+    "CMATC_54",
+    "CMATC_55",
+    "CMATC_56",
+    "CMATC_58",
+    "CMATC_60",
+    "CMATC_61",
+    "CMATC_63",
+    "CMATC_64",
+    "CMATC_66",
+    "CMATC_67",
+    "CMATC_68",
+    "CMATC_69",
+    "CMATC_70",
+    "THERAPY5"
+  ],
+  "n_all_zero": 60,
+  "n_constant": 58,
+  "n_cols_any_missing": 204,
+  "missing_blocks": {
+    "Baseline demographics/clinical": {
+      "n_cols": 9,
+      "mean_missing_pct": 1.7,
+      "any_missing_pct": 11.3,
+      "all_missing_pct": 0.0
+    },
+    "METALOC (6)": {
+      "n_cols": 6,
+      "mean_missing_pct": 0.0,
+      "any_missing_pct": 0.0,
+      "all_missing_pct": 0.0
+    },
+    "RECSTATUS (3)": {
+      "n_cols": 3,
+      "mean_missing_pct": 9.3,
+      "any_missing_pct": 12.6,
+      "all_missing_pct": 7.3
+    },
+    "THERAPY (5)": {
+      "n_cols": 5,
+      "mean_missing_pct": 0.0,
+      "any_missing_pct": 0.0,
+      "all_missing_pct": 0.0
+    },
+    "AEACNRIB": {
+      "n_cols": 1,
+      "mean_missing_pct": 54.2,
+      "any_missing_pct": 54.2,
+      "all_missing_pct": 54.2
+    },
+    "SAE counts": {
+      "n_cols": 57,
+      "mean_missing_pct": 84.8,
+      "any_missing_pct": 86.3,
+      "all_missing_pct": 0.0
+    },
+    "CTC counts": {
+      "n_cols": 43,
+      "mean_missing_pct": 66.1,
+      "any_missing_pct": 67.6,
+      "all_missing_pct": 0.0
+    },
+    "MH counts": {
+      "n_cols": 97,
+      "mean_missing_pct": 19.7,
+      "any_missing_pct": 19.9,
+      "all_missing_pct": 0.0
+    },
+    "CM counts": {
+      "n_cols": 70,
+      "mean_missing_pct": 0.0,
+      "any_missing_pct": 0.0,
+      "all_missing_pct": 0.0
+    }
+  },
+  "n_features_engineered": 558,
+  "n_test_engineered": 558,
+  "n_test_patients": 6,
+  "n_features_tested_univariate": 478,
+  "uni_top20": [
+    {
+      "feature": "PM_first_start_day",
+      "group": "Prior therapy",
+      "c_index": 0.6026,
+      "direction": "higher=risk",
+      "n": 608,
+      "missing_pct": 46.9,
+      "n_unique": 589
+    },
+    {
+      "feature": "PM_since_last_end",
+      "group": "Prior therapy",
+      "c_index": 0.59,
+      "direction": "lower=risk",
+      "n": 597,
+      "missing_pct": 47.9,
+      "n_unique": 489
+    },
+    {
+      "feature": "PM_last_end_day",
+      "group": "Prior therapy",
+      "c_index": 0.59,
+      "direction": "higher=risk",
+      "n": 597,
+      "missing_pct": 47.9,
+      "n_unique": 489
+    },
+    {
+      "feature": "PR_since_last_end",
+      "group": "Prior therapy",
+      "c_index": 0.5894,
+      "direction": "lower=risk",
+      "n": 561,
+      "missing_pct": 51.0,
+      "n_unique": 514
+    },
+    {
+      "feature": "PR_last_end_day",
+      "group": "Prior therapy",
+      "c_index": 0.5894,
+      "direction": "higher=risk",
+      "n": 561,
+      "missing_pct": 51.0,
+      "n_unique": 514
+    },
+    {
+      "feature": "METALOC4",
+      "group": "Baseline",
+      "c_index": 0.5666,
+      "direction": "higher=risk",
+      "n": 1146,
+      "missing_pct": 0.0,
+      "n_unique": 2
+    },
+    {
+      "feature": "PR_set_3_n",
+      "group": "Prior therapy",
+      "c_index": 0.5662,
+      "direction": "higher=risk",
+      "n": 94,
+      "missing_pct": 91.8,
+      "n_unique": 2
+    },
+    {
+      "feature": "AGEGROUP",
+      "group": "Baseline",
+      "c_index": 0.5536,
+      "direction": "lower=risk",
+      "n": 1146,
+      "missing_pct": 0.0,
+      "n_unique": 5
+    },
+    {
+      "feature": "PS_last_day",
+      "group": "Prior therapy",
+      "c_index": 0.553,
+      "direction": "higher=risk",
+      "n": 719,
+      "missing_pct": 37.3,
+      "n_unique": 636
+    },
+    {
+      "feature": "PS_since_last",
+      "group": "Prior therapy",
+      "c_index": 0.553,
+      "direction": "lower=risk",
+      "n": 719,
+      "missing_pct": 37.3,
+      "n_unique": 636
+    },
+    {
+      "feature": "VS_SYSBP_mean",
+      "group": "VS",
+      "c_index": 0.5468,
+      "direction": "lower=risk",
+      "n": 971,
+      "missing_pct": 15.3,
+      "n_unique": 395
+    },
+    {
+      "feature": "QS1_SCORE2_std",
+      "group": "QoL",
+      "c_index": 0.5468,
+      "direction": "higher=risk",
+      "n": 442,
+      "missing_pct": 61.4,
+      "n_unique": 57
+    },
+    {
+      "feature": "ECG_RRINTERV_mean",
+      "group": "ECG",
+      "c_index": 0.5447,
+      "direction": "lower=risk",
+      "n": 692,
+      "missing_pct": 39.6,
+      "n_unique": 531
+    },
+    {
+      "feature": "VS_SYSBP_min",
+      "group": "VS",
+      "c_index": 0.5445,
+      "direction": "lower=risk",
+      "n": 971,
+      "missing_pct": 15.3,
+      "n_unique": 83
+    },
+    {
+      "feature": "ECG_RRINTERV_max",
+      "group": "ECG",
+      "c_index": 0.5436,
+      "direction": "lower=risk",
+      "n": 692,
+      "missing_pct": 39.6,
+      "n_unique": 354
+    },
+    {
+      "feature": "QS2_SCORE5_first",
+      "group": "QoL",
+      "c_index": 0.5429,
+      "direction": "lower=risk",
+      "n": 884,
+      "missing_pct": 22.9,
+      "n_unique": 67
+    },
+    {
+      "feature": "QS2_SCORE5_base",
+      "group": "QoL",
+      "c_index": 0.5429,
+      "direction": "lower=risk",
+      "n": 884,
+      "missing_pct": 22.9,
+      "n_unique": 67
+    },
+    {
+      "feature": "ECG_RRINTERV_min",
+      "group": "ECG",
+      "c_index": 0.5418,
+      "direction": "lower=risk",
+      "n": 692,
+      "missing_pct": 39.6,
+      "n_unique": 341
+    },
+    {
+      "feature": "QS2_SCORE5_max",
+      "group": "QoL",
+      "c_index": 0.541,
+      "direction": "lower=risk",
+      "n": 884,
+      "missing_pct": 22.9,
+      "n_unique": 65
+    },
+    {
+      "feature": "VS_SYSBP_max",
+      "group": "VS",
+      "c_index": 0.5408,
+      "direction": "lower=risk",
+      "n": 971,
+      "missing_pct": 15.3,
+      "n_unique": 99
+    }
+  ],
+  "uni_n_above_0.55": 10,
+  "uni_n_above_0.60": 1,
+  "uni_median": 0.5088,
+  "logrank": [
+    {
+      "variable": "METALOC4",
+      "levels": 2,
+      "logrank_p": 0.0
+    },
+    {
+      "variable": "ETHNIC",
+      "levels": 5,
+      "logrank_p": 0.0
+    },
+    {
+      "variable": "META",
+      "levels": 2,
+      "logrank_p": 0.0006
+    },
+    {
+      "variable": "AGEGROUP",
+      "levels": 5,
+      "logrank_p": 0.00084
+    },
+    {
+      "variable": "HISTGRAD",
+      "levels": 5,
+      "logrank_p": 0.00161
+    },
+    {
+      "variable": "RECSTATUS3",
+      "levels": 2,
+      "logrank_p": 0.00562
+    },
+    {
+      "variable": "RECSTATUS2",
+      "levels": 2,
+      "logrank_p": 0.01122
+    },
+    {
+      "variable": "THERAPY2",
+      "levels": 2,
+      "logrank_p": 0.01636
+    },
+    {
+      "variable": "METALOC3",
+      "levels": 2,
+      "logrank_p": 0.01655
+    },
+    {
+      "variable": "THERAPY1",
+      "levels": 2,
+      "logrank_p": 0.02235
+    },
+    {
+      "variable": "STAGEBSL",
+      "levels": 7,
+      "logrank_p": 0.06478
+    },
+    {
+      "variable": "METALOC2",
+      "levels": 2,
+      "logrank_p": 0.13252
+    },
+    {
+      "variable": "THERAPY4",
+      "levels": 2,
+      "logrank_p": 0.15975
+    },
+    {
+      "variable": "METALOC6",
+      "levels": 2,
+      "logrank_p": 0.22636
+    },
+    {
+      "variable": "LOC",
+      "levels": 2,
+      "logrank_p": 0.28052
+    },
+    {
+      "variable": "AEACNRIB",
+      "levels": 2,
+      "logrank_p": 0.43325
+    },
+    {
+      "variable": "RECSTATUS1",
+      "levels": 2,
+      "logrank_p": 0.48884
+    },
+    {
+      "variable": "THERAPY3",
+      "levels": 2,
+      "logrank_p": 0.5668
+    },
+    {
+      "variable": "METALOC1",
+      "levels": 2,
+      "logrank_p": 0.72712
+    },
+    {
+      "variable": "METALOC5",
+      "levels": 2,
+      "logrank_p": 0.76666
+    },
+    {
+      "variable": "MENOSTAT",
+      "levels": 2,
+      "logrank_p": 0.8687
+    }
+  ],
+  "longitudinal_coverage": [
+    {
+      "table": "VS",
+      "patients": 1120,
+      "rows": 4632,
+      "pct_patients": 97.7,
+      "rows_per_patient": 4.14
+    },
+    {
+      "table": "ECOG",
+      "patients": 1041,
+      "rows": 4311,
+      "pct_patients": 90.8,
+      "rows_per_patient": 4.14
+    },
+    {
+      "table": "ECG",
+      "patients": 930,
+      "rows": 2324,
+      "pct_patients": 81.2,
+      "rows_per_patient": 2.5
+    },
+    {
+      "table": "QS1",
+      "patients": 889,
+      "rows": 1336,
+      "pct_patients": 77.6,
+      "rows_per_patient": 1.5
+    },
+    {
+      "table": "QS2",
+      "patients": 887,
+      "rows": 1335,
+      "pct_patients": 77.4,
+      "rows_per_patient": 1.51
+    },
+    {
+      "table": "PriorMED",
+      "patients": 622,
+      "rows": 1180,
+      "pct_patients": 54.3,
+      "rows_per_patient": 1.9
+    },
+    {
+      "table": "PriorRAD",
+      "patients": 600,
+      "rows": 738,
+      "pct_patients": 52.4,
+      "rows_per_patient": 1.23
+    },
+    {
+      "table": "PriorSUR",
+      "patients": 725,
+      "rows": 909,
+      "pct_patients": 63.3,
+      "rows_per_patient": 1.25
+    }
+  ],
+  "qtcf_gt480_pct": 2.62,
+  "qtcf_gt500_pct": 1.38,
+  "qtcf_max": 952.9,
+  "early_indicator_logrank": {
+    "ECOG_worsened": 0.00011,
+    "weight_loss_5pct": 0.01251
+  },
+  "max_abs_spearman_with_log_time": {
+    "PM_first_start_day": 0.202,
+    "PR_since_last_end": 0.191,
+    "PR_last_end_day": 0.191,
+    "METALOC4": 0.181,
+    "PR_set_3_n": 0.175,
+    "PM_since_last_end": 0.171,
+    "PM_last_end_day": 0.171,
+    "QS1_SCORE2_std": 0.137
+  }
+}
