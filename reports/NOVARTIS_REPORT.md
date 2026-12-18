@@ -1,4 +1,4 @@
-# EDA — Novartis Breast Cancer Progression Prediction
+# EDA & Modelling — Novartis Breast Cancer Progression Prediction
 
 Day-99 landmark · 1,146 labelled patients · metric: Domain-Stratified Harrell's Concordance Index.
 
@@ -104,6 +104,28 @@ Day-99 landmark · 1,146 labelled patients · metric: Domain-Stratified Harrell'
 
 See `reports/eda/figures/` — 01 outcome overview, 02 KM subgroups, 03 missingness, 04 top univariate C,
 05 longitudinal coverage, 06 data quality trajectories, 07 prior therapy, 08 categorical event rates,
-09 top-feature correlation, 10 early trajectories by outcome, 11 KM early indicators.
+09 top-feature correlation, 10 early trajectories by outcome, 11 KM early indicators;
+`reports/models/cv_comparison.png` — CV model comparison (Figure 11 in the HTML report).
 
-Full HTML report: `reports/eda/EDA_REPORT.html`.
+## Modelling (round 1)
+
+519 design columns (558 engineered − 71 train-constant + one-hot categoricals). 5-fold CV stratified on
+event × follow-up quartile, pooled OOF Harrell's C.
+
+| Model                         |   CV C-index |   Fold mean |   Fold SD | Notes                                    |
+|:------------------------------|-------------:|------------:|----------:|:-----------------------------------------|
+| blend_coxnet+xgb_cox+rsf+gbsa |       0.6221 |      0.6227 |    0.0278 | rank average                             |
+| gbsa                          |       0.6213 |      0.6229 |    0.0312 | 150 comps, lr .05, depth 2               |
+| blend_coxnet+xgb_cox+rsf      |       0.6191 |      0.6192 |    0.0276 | rank average                             |
+| xgb_cox                       |       0.6128 |      0.6124 |    0.0217 | eta .03, depth 3, 400 rounds             |
+| xgb_aft                       |       0.6122 |      0.6133 |    0.0201 | eta .03, depth 3, 400 rounds             |
+| rsf                           |       0.6081 |      0.6099 |    0.0305 | 400 trees, leaf 15                       |
+| coxnet                        |       0.5994 |      0.6045 |    0.0274 | l1_ratio=0.5, inner-CV alpha             |
+| single_prior                  |       0.5735 |      0.5742 |    0.0233 | PM_first_start_day, no-prior=lowest risk |
+
+- 5-model rank blend (Coxnet + RSF + GBSA + XGB-Cox + XGB-AFT): **0.6221**; GBSA alone 0.6213.
+- Kaggle submission kernel (offline image lacks scikit-survival): XGB-Cox + XGB-AFT rank blend, local CV 0.6150.
+  Kernel `sanyaoluameye/novartis-breast-cancer-eda-survival-blend`, submission ref 60080487 → **public LB 0.670**
+  (top of public LB ≈ 0.71 at the time).
+
+Full HTML report: `reports/NOVARTIS_REPORT.html` (PDF: `reports/NOVARTIS_REPORT.pdf`).

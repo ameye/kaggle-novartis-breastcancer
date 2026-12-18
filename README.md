@@ -31,7 +31,8 @@ each STUDYTYPE stratum and averaged 50/50. Higher `prediction` = higher progress
 - `src/make_kernel.py` — generates the Kaggle Code Competition script + metadata
 - `kaggle_kernel/novartis_blend.py`, `kaggle_kernel/kernel-metadata.json` — submitted kernel
 - `scripts/download_data.sh` — fetch + unpack competition data (kaggle CLI OAuth)
-- `reports/eda/EDA_REPORT.html` / `EDA_REPORT.pdf` — EDA report (open the HTML; PDF for download)
+- `reports/NOVARTIS_REPORT.html` / `.pdf` — merged EDA + modelling report (open the HTML; PDF for download)
+- `reports/NOVARTIS_REPORT.md` — Markdown summary
 - `reports/eda/figures/`, `reports/eda/tables/` — EDA outputs
 - `reports/models/` — CV results, OOF predictions, model report
 
