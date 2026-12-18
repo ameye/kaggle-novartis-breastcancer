@@ -1,0 +1,24 @@
+design: 519 columns (dropped 71 train-constant); n=1146
+single_prior   OOF C=0.5735  folds [0.552 0.591 0.611 0.552 0.565]  PM_first_start_day, no-prior=lowest risk
+coxnet         OOF C=0.5994  folds [0.62  0.579 0.65  0.579 0.594]  l1_ratio=0.5, inner-CV alpha
+  coxnet time 35.1
+rsf            OOF C=0.6081  folds [0.591 0.621 0.66  0.569 0.609]  400 trees, leaf 15
+  rsf time 72.2
+gbsa           OOF C=0.6213  folds [0.599 0.624 0.683 0.601 0.607]  150 comps, lr .05, depth 2
+  gbsa time 93.0
+xgb_cox        OOF C=0.6128  folds [0.616 0.612 0.649 0.583 0.602]  eta .03, depth 3, 400 rounds
+  xgb_cox time 105.8
+xgb_aft        OOF C=0.6122  folds [0.609 0.61  0.651 0.593 0.603]  eta .03, depth 3, 400 rounds
+  xgb_aft time 133.6
+blend_coxnet+xgb_cox+rsf OOF C=0.6191  folds [0.621 0.611 0.669 0.584 0.611]  rank average
+blend_coxnet+xgb_cox+rsf+gbsa OOF C=0.6221  folds [0.619 0.619 0.674 0.59  0.612]  rank average
+                        model  cv_c_index  fold_mean  fold_sd                                    notes
+blend_coxnet+xgb_cox+rsf+gbsa      0.6221     0.6227   0.0278                             rank average
+                         gbsa      0.6213     0.6229   0.0312               150 comps, lr .05, depth 2
+     blend_coxnet+xgb_cox+rsf      0.6191     0.6192   0.0276                             rank average
+                      xgb_cox      0.6128     0.6124   0.0217             eta .03, depth 3, 400 rounds
+                      xgb_aft      0.6122     0.6133   0.0201             eta .03, depth 3, 400 rounds
+                          rsf      0.6081     0.6099   0.0305                       400 trees, leaf 15
+                       coxnet      0.5994     0.6045   0.0274             l1_ratio=0.5, inner-CV alpha
+                 single_prior      0.5735     0.5742   0.0233 PM_first_start_day, no-prior=lowest risk
+total time 133.7

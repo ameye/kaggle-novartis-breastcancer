@@ -167,6 +167,21 @@ def build_patient_table(root: str | Path, split: str) -> pd.DataFrame:
     # Harmonise: baseline columns come from base; engineered columns may be missing patients (no record)
     out = out.reindex(base["USUBJID"].to_numpy())
     out.index.name = "USUBJID"
+    # Patients absent from a prior-therapy table have zero regimens (not unknown): fill count-type
+    # columns with 0; timing columns stay NaN and are covered by the has_Prior* indicators.
+    prior_count_cols = [c for c in out.columns
+                        if c.startswith(("PM_", "PR_", "PS_"))
+                        and (c.endswith("_n") or c in ("PM_any_prior", "PR_any", "PS_any"))]
+    out[prior_count_cols] = out[prior_count_cols].fillna(0.0)
+    # Structural blanks in event-count blocks: blank SOC/HLG means zero coded events where the
+    # parent count is zero. Keep them NaN where the parent count is >0 (uncoded rare terms).
+    for pre, cnt in [("SAESOC_", "SAECOUNT"), ("SAEHLG_", "SAECOUNT"),
+                     ("CTCSOC_", "CTCCOUNT"), ("CTCHLG_", "CTCCOUNT"),
+                     ("MHSOC_", "MHCOUNT"), ("MHHLG_", "MHCOUNT")]:
+        cols = [c for c in out.columns if c.startswith(pre)]
+        if cols and cnt in out.columns:
+            zero_mask = out[cnt].fillna(0) == 0
+            out.loc[zero_mask, cols] = out.loc[zero_mask, cols].fillna(0.0)
     return out
 
 

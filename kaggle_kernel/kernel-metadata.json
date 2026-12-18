@@ -1,0 +1,17 @@
+{
+  "id": "sanyaoluameye/novartis-breast-cancer-eda-survival-blend",
+  "title": "Novartis Breast Cancer \u2014 EDA + survival blend",
+  "code_file": "novartis_blend.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "competition_sources": [
+    "novartis-breastcancer"
+  ],
+  "kernel_sources": [],
+  "model_sources": []
+}

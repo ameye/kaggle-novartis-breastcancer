@@ -24,10 +24,16 @@ each STUDYTYPE stratum and averaged 50/50. Higher `prediction` = higher progress
   identical code path so column order cannot drift
 - `src/eda.py` — full EDA (11 figures, 8 tables, `reports/eda/summary.json`)
 - `src/report.py` — builds the self-contained HTML + Markdown EDA report
+- `src/cv.py` — 5-fold stratified CV (event × follow-up quartile)
+- `src/run_models.py` — CV benchmark: Coxnet, RSF, GBSA, XGB-Cox, XGB-AFT, blends
+- `src/model_report.py` — `reports/models/MODEL_REPORT.md` + `cv_comparison.png`
+- `src/predict.py` — trains the CV-best 5-model blend on all train, writes `submission.csv`
+- `src/make_kernel.py` — generates the Kaggle Code Competition script + metadata
+- `kaggle_kernel/novartis_blend.py`, `kaggle_kernel/kernel-metadata.json` — submitted kernel
 - `scripts/download_data.sh` — fetch + unpack competition data (kaggle CLI OAuth)
-- `reports/eda/EDA_REPORT.html` — **read this first** (open in any browser)
-- `reports/eda/EDA_REPORT.md` — Markdown summary
+- `reports/eda/EDA_REPORT.html` / `EDA_REPORT.pdf` — EDA report (open the HTML; PDF for download)
 - `reports/eda/figures/`, `reports/eda/tables/` — EDA outputs
+- `reports/models/` — CV results, OOF predictions, model report
 
 ## Headline EDA findings
 
@@ -40,6 +46,24 @@ each STUDYTYPE stratum and averaged 50/50. Higher `prediction` = higher progress
   systemic therapy), then METALOC4 0.567, AGEGROUP 0.554.
 - Early-window ECOG worsening (8.5% of patients) is high-yield: 68% progress vs 51%.
 
+## Modelling results (round 1, 5-fold CV, pooled OOF Harrell C)
+
+| model | CV C-index |
+|---|---|
+| blend (Coxnet+RSF+GBSA+XGB-Cox+XGB-AFT) | 0.6221 |
+| GBSA | 0.6213 |
+| XGB-Cox | 0.6128 |
+| XGB-AFT | 0.6122 |
+| RSF | 0.6081 |
+| Coxnet (l1 0.5) | 0.5994 |
+| single prior-therapy timing | 0.5735 |
+
+Full detail: `reports/models/MODEL_REPORT.md`.
+
+**Kaggle submission** (kernel, XGB-Cox + XGB-AFT rank blend): public LB **0.670**
+(submission ref 60080487, 18 Dec 2026; top of public LB ≈ 0.71 then).
+Kernel: https://www.kaggle.com/code/sanyaoluameye/novartis-breast-cancer-eda-survival-blend
+
 ## Environment
 
 python3.13 venv at `/opt/data/venv-kaggle` (see `requirements.txt`). Run with
@@ -49,4 +73,8 @@ different interpreter's site-packages.
 ```bash
 env -u PYTHONPATH /opt/data/venv-kaggle/bin/python src/eda.py
 env -u PYTHONPATH /opt/data/venv-kaggle/bin/python src/report.py
+env -u PYTHONPATH /opt/data/venv-kaggle/bin/python src/run_models.py
+env -u PYTHONPATH /opt/data/venv-kaggle/bin/python src/model_report.py
+env -u PYTHONPATH /opt/data/venv-kaggle/bin/python src/predict.py
+env -u PYTHONPATH /opt/data/venv-kaggle/bin/python src/make_kernel.py
 ```
