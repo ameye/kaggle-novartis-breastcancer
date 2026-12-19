@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novartis breast cancer — data structure diagram</title>
+<style>
+  :root{--ink:#1b1f24;--muted:#5b6672;--line:#dfe4ea;--bg:#fbfcfd}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5}
+  main{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
+  h1{font-size:22px;letter-spacing:-.3px;margin:0 0 2px}
+  .sub{color:var(--muted);font-size:13.5px;margin-bottom:18px}
+  svg{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .legend{margin-top:10px;font-size:12.5px;color:var(--muted);display:flex;gap:18px;flex-wrap:wrap}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .footer{margin-top:16px;font-size:12px;color:var(--muted)}
+  code{background:#eef2f6;padding:1px 5px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Novartis — Breast Cancer Progression Prediction · data structure</h1>
+  <div class="sub">Primary key <b>USUBJID</b> (16-char hex) links every table; longitudinal tables keyed by <code>(USUBJID, *DAY)</code>, all records ≤ Day 99.</div>
+
+  <svg viewBox="0 0 1080 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Data structure diagram">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#8a94a0"/>
+      </marker>
+      <style>
+        .t{font-family:-apple-system,'Segoe UI',Roboto,sans-serif}
+        .h{font-weight:700;font-size:12px}
+        .b{font-size:11px;fill:#2a313a}
+        .g{font-size:10px;fill:#5b6672}
+        .k{font-size:11px;fill:#0f3a6b;font-family:ui-monospace,Menlo,Consolas,monospace}
+        .arrow{stroke:#8a94a0;stroke-width:1.4;fill:none;marker-end:url(#arr)}
+      </style>
+    </defs>
+
+    <!-- ===== pipeline strip ===== -->
+    <g>
+      <rect x="8"  y="10" width="150" height="46" rx="8" fill="#eef2f7" stroke="#cfd8e3"/>
+      <text class="t h" x="83"  y="29" text-anchor="middle">8 source tables</text>
+      <text class="t g" x="83"  y="44" text-anchor="middle">+ train.csv / test.csv</text>
+
+      <rect x="180" y="10" width="196" height="46" rx="8" fill="#eef2f7" stroke="#cfd8e3"/>
+      <text class="t h" x="278" y="26" text-anchor="middle">build_features.py</text>
+      <text class="t g" x="278" y="41" text-anchor="middle">558 engineered features</text>
+
+      <rect x="398" y="10" width="178" height="46" rx="8" fill="#eef2f7" stroke="#cfd8e3"/>
+      <text class="t h" x="487" y="26" text-anchor="middle">design_v3.py</text>
+      <text class="t g" x="487" y="41" text-anchor="middle">581 design columns</text>
+
+      <rect x="598" y="10" width="180" height="46" rx="8" fill="#e8f2e9" stroke="#bcd7bf"/>
+      <text class="t h" x="688" y="26" text-anchor="middle">models</text>
+      <text class="t g" x="688" y="41" text-anchor="middle">XGB · CatBoost · RSF · Coxnet</text>
+
+      <rect x="800" y="10" width="142" height="46" rx="8" fill="#e8f2e9" stroke="#bcd7bf"/>
+      <text class="t h" x="871" y="26" text-anchor="middle">rank blend</text>
+      <text class="t g" x="871" y="41" text-anchor="middle">within STUDYTYPE</text>
+
+      <rect x="964" y="10" width="108" height="46" rx="8" fill="#fdeee8" stroke="#f0c4ae"/>
+      <text class="t h" x="1018" y="26" text-anchor="middle">submission.csv</text>
+      <text class="t g" x="1018" y="41" text-anchor="middle">USUBJID, prediction</text>
+
+      <path class="arrow" d="M158 33 L180 33"/><path class="arrow" d="M376 33 L398 33"/>
+      <path class="arrow" d="M576 33 L598 33"/><path class="arrow" d="M778 33 L800 33"/>
+      <path class="arrow" d="M942 33 L964 33"/>
+    </g>
+
+    <!-- ===== ER area ===== -->
+    <!-- prior-therapy tables (left) -->
+    <g>
+      <rect x="10" y="150" width="300" height="158" rx="8" fill="#fdf6e8" stroke="#ecd49a"/>
+      <text class="t h" x="22" y="172" fill="#8a6414">PriorMED.csv</text>
+      <text class="t g" x="22" y="187">prior systemic regimens · 1..N per patient</text>
+      <text class="t k" x="22" y="205">USUBJID (FK)</text>
+      <text class="t b" x="22" y="220">PTMEDNAM (drug class 1–6)</text>
+      <text class="t b" x="22" y="235">PTMEDSTARTDAY · PTMEDENDDAY</text>
+      <text class="t b" x="22" y="250">PTMEDSET (adjuvant/neoadjuvant)</text>
+      <text class="t b" x="22" y="265">PTMEDBRESP (best response)</text>
+      <text class="t b" x="22" y="280">PTMEDREAS (discontinuation)</text>
+      <text class="t g" x="22" y="298">end/response masked when &gt; Day 99</text>
+
+      <rect x="10" y="330" width="300" height="104" rx="8" fill="#fdf6e8" stroke="#ecd49a"/>
+      <text class="t h" x="22" y="352" fill="#8a6414">PriorRAD.csv</text>
+      <text class="t g" x="22" y="367">prior radiotherapy · 1..N</text>
+      <text class="t k" x="22" y="385">USUBJID (FK)</text>
+      <text class="t b" x="22" y="400">RADIOSTARTDAY · RADIOENDDAY</text>
+      <text class="t b" x="22" y="415">RADIOSET · RADIOLOC (site 1–6)</text>
+
+      <rect x="10" y="456" width="300" height="88" rx="8" fill="#fdf6e8" stroke="#ecd49a"/>
+      <text class="t h" x="22" y="478" fill="#8a6414">PriorSUR.csv</text>
+      <text class="t g" x="22" y="493">prior surgery · 1..N</text>
+      <text class="t k" x="22" y="511">USUBJID (FK)</text>
+      <text class="t b" x="22" y="526">SURGERYDAY · SURGERYRESIDIS</text>
+    </g>
+
+    <!-- core table (centre) -->
+    <g>
+      <rect x="340" y="150" width="360" height="420" rx="8" fill="#eef5fc" stroke="#b8d4ef" stroke-width="1.5"/>
+      <text class="t h" x="356" y="172" fill="#0f3a6b">train.csv / test.csv</text>
+      <text class="t g" x="356" y="187">1,146 train · ~920 hidden test · 291 features</text>
+      <text class="t k" x="356" y="207">USUBJID (PK)</text>
+      <text class="t b" x="356" y="225">STUDYTYPE  (1=trial, 2=registry)</text>
+      <text class="t g" x="356" y="243" >demographics &amp; staging</text>
+      <text class="t b" x="356" y="258">ETHNIC · MENOSTAT · AGEGROUP</text>
+      <text class="t b" x="356" y="273">STAGEINIT · STAGEINITDAY · STAGEBSL</text>
+      <text class="t b" x="356" y="288">META · LOC · HISTGRAD</text>
+      <text class="t g" x="356" y="306">disease profile</text>
+      <text class="t b" x="356" y="321">RECSTATUS1–3 (receptors)</text>
+      <text class="t b" x="356" y="336">METALOC1–6 (metastatic sites)</text>
+      <text class="t b" x="356" y="351">THERAPY1–5 (backbone)</text>
+      <text class="t b" x="356" y="366">AEACNRIB (dose action)</text>
+      <text class="t g" x="356" y="384">observation-window counts (masked)</text>
+      <text class="t b" x="356" y="399">SAECOUNT · SAESOC_* · SAEHLG_*</text>
+      <text class="t b" x="356" y="414">CTCCOUNT · CTCSOC_* · CTCHLG_*</text>
+      <text class="t b" x="356" y="429">MHCOUNT · MHSOC_* · MHHLG_*</text>
+      <text class="t b" x="356" y="444">CMCOUNT · CMATC_*</text>
+      <text class="t g" x="356" y="466">targets (train only)</text>
+      <text class="t b" x="356" y="481" fill="#a3361e">PROGRESS (0/1) · PROGRESSDAY (&gt;99)</text>
+    </g>
+
+    <!-- longitudinal tables (right) -->
+    <g>
+      <rect x="740" y="150" width="330" height="138" rx="8" fill="#e9f4ec" stroke="#b9d8c1"/>
+      <text class="t h" x="752" y="172" fill="#1c5c2e">VS.csv</text>
+      <text class="t g" x="752" y="187">vital signs · key (USUBJID, VSTESTDAY)</text>
+      <text class="t b" x="752" y="205">HRTRATE · DIABP · SYSBP</text>
+      <text class="t b" x="752" y="220">WEIGHT · HEIGHT</text>
+
+      <rect x="740" y="302" width="330" height="92" rx="8" fill="#e9f4ec" stroke="#b9d8c1"/>
+      <text class="t h" x="752" y="324" fill="#1c5c2e">ECOG.csv</text>
+      <text class="t g" x="752" y="339">performance status · (USUBJID, ECOGDAY)</text>
+      <text class="t b" x="752" y="357">ECOG (0–4)</text>
+
+      <rect x="740" y="408" width="330" height="150" rx="8" fill="#e9f4ec" stroke="#b9d8c1"/>
+      <text class="t h" x="752" y="430" fill="#1c5c2e">ECG.csv</text>
+      <text class="t g" x="752" y="445">12-lead ECG · (USUBJID, ECGDAY)</text>
+      <text class="t b" x="752" y="463">QTCFTIME · QTINTERV · QTINTERCAT</text>
+      <text class="t b" x="752" y="478">QRSINTERV* · PRINTERV*</text>
+      <text class="t b" x="752" y="493">RRINTERV · EGHEARTRAT</text>
+      <text class="t g" x="752" y="511">*always missing for STUDYTYPE = 1</text>
+
+      <rect x="740" y="572" width="330" height="92" rx="8" fill="#e9f4ec" stroke="#b9d8c1"/>
+      <text class="t h" x="752" y="594" fill="#1c5c2e">QS1.csv</text>
+      <text class="t g" x="752" y="609">EORTC QLQ-C30 · (USUBJID, QSDAY)</text>
+      <text class="t b" x="752" y="627">SCORE1–3 (0–100)</text>
+
+      <rect x="740" y="678" width="330" height="92" rx="8" fill="#e9f4ec" stroke="#b9d8c1"/>
+      <text class="t h" x="752" y="700" fill="#1c5c2e">QS2.csv</text>
+      <text class="t g" x="752" y="715">EORTC QLQ-BR23 · (USUBJID, QSDAY)</text>
+      <text class="t b" x="752" y="733">SCORE4–5 (0–100)</text>
+    </g>
+
+    <!-- connectors: prior tables -> core -->
+    <path class="arrow" d="M310 229 L340 229"/>
+    <path class="arrow" d="M310 382 L340 382"/>
+    <path class="arrow" d="M310 500 L340 500"/>
+    <text class="t g" x="316" y="360" text-anchor="middle" transform="rotate(-90 316 360)">1 — N</text>
+
+    <!-- connectors: core -> longitudinal -->
+    <path class="arrow" d="M700 219 L740 219"/>
+    <path class="arrow" d="M700 348 L740 348"/>
+    <path class="arrow" d="M700 483 L740 483"/>
+    <path class="arrow" d="M700 618 L740 618"/>
+    <path class="arrow" d="M700 724 L740 724"/>
+    <text class="t g" x="722" y="135" text-anchor="middle">1 — N</text>
+
+    <!-- shift note -->
+    <rect x="10" y="736" width="1060" height="56" rx="8" fill="#fdeee8" stroke="#f0c4ae"/>
+    <text class="t h" x="22" y="754" fill="#8a3a1e">Train ↔ test study shift</text>
+    <text class="t b" x="22" y="770" fill="#5b3a2c">Train = STUDYTYPE 2 only. Hidden test adds STUDYTYPE 1 (~346): QRSINTERV/PRINTERV always missing, and the 60 train-zero columns (THERAPY5 + 59 aliases) become active.</text>
+    <text class="t b" x="22" y="784" fill="#5b3a2c">Design drops those 60 constant columns and the 24 QRS/PR features; missingness in count blocks is structural (blank = no coded event).</text>
+  </svg>
+
+  <div class="legend">
+    <span><span class="sw" style="background:#eef5fc;border:1.5px solid #b8d4ef"></span> core patient table</span>
+    <span><span class="sw" style="background:#fdf6e8;border:1px solid #ecd49a"></span> prior-therapy history (1..N)</span>
+    <span><span class="sw" style="background:#e9f4ec;border:1px solid #b9d8c1"></span> longitudinal (1..N)</span>
+    <span><span class="sw" style="background:#fdeee8;border:1px solid #f0c4ae"></span> targets / shift notes</span>
+    <span><span class="sw" style="background:#e8f2e9;border:1px solid #bcd7bf"></span> modelling → submission</span>
+  </div>
+
+  <div class="footer">Feature engineering: each longitudinal table → first/base/last/mean/min/max/std, change &amp; slope (per 100 d), time-weighted mean; prior-therapy → counts, recency, drug classes, setting, response, discontinuation; baseline counts + uncoded-event residuals. <code>USUBJID</code> deterministic 16-char hex; <code>*DAY</code> ≤ 99 (landmark), target <code>PROGRESSDAY &gt; 99</code>.</div>
+</main>
+</body>
+</html>
