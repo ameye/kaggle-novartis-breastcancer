@@ -7,37 +7,21 @@ from __future__ import annotations
 
 import time
 import warnings
-from pathlib import Path
-import sys
 
 import numpy as np
 import pandas as pd
-from scipy.stats import rankdata
+
+from common import OUT, SEEDS, blend_per_seed, repeated_oof, seed_scores, trial_proxy_mask
+from design_v3 import build_design_v3
+from models import cat_aft, xgb_aft, xgb_cox
 
 warnings.filterwarnings("ignore")
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "src"))
-from cv import make_folds  # noqa: E402
-from design_v3 import build_design_v3  # noqa: E402
-from metrics import _c_index_one  # noqa: E402
-from exp_v3_models import xgb_cox, xgb_aft  # noqa: E402
 
 try:
-    from catboost import CatBoostRegressor
+    import catboost  # noqa: F401
     HAVE_CAT = True
 except Exception:
     HAVE_CAT = False
-
-OUT = ROOT / "reports" / "models"
-SEEDS = [42, 7, 2025, 101, 314]
-
-
-def cat_aft(Xtr, ttr, etr, Xva, iters=300):
-    yy = np.column_stack([ttr, np.where(etr == 1, ttr, -1.0)])
-    m = CatBoostRegressor(loss_function="SurvivalAft:dist=Normal;scale=1.0", iterations=iters, depth=4,
-                          learning_rate=0.05, l2_leaf_reg=8.0, random_seed=42, thread_count=3, verbose=0)
-    m.fit(Xtr, yy)
-    return -m.predict(Xva)
 
 
 def main():
@@ -46,18 +30,13 @@ def main():
     t = y["PROGRESSDAY"].to_numpy(float)
     e = y["PROGRESS"].to_numpy(int)
     Xv = X.to_numpy(float)
-    tr = pd.read_csv(ROOT / "data" / "train.csv", low_memory=False).set_index("USUBJID").loc[X.index]
-    ecog = pd.read_csv(ROOT / "data" / "train" / "ECOG.csv").sort_values(["USUBJID", "ECOGDAY"])
-    ecog_first = ecog.groupby("USUBJID")["ECOG"].first().reindex(X.index)
-    rec = tr[["RECSTATUS1", "RECSTATUS2", "RECSTATUS3"]]
-    proxy = (tr["META"].eq(1) & ecog_first.le(1) & rec.notna().all(axis=1)).to_numpy()
+    proxy = trial_proxy_mask(X.index)
 
     store = {}  # model -> (n_seeds, n)
     rows = []
 
     def log(name, per_seed):
-        full = [_c_index_one(v, t, e) for v in per_seed]
-        prox = [_c_index_one(v[proxy], t[proxy], e[proxy]) for v in per_seed]
+        full, prox = seed_scores(per_seed, t, e, proxy)
         rows.append({"model": name, "full_mean": round(float(np.mean(full)), 4),
                      "full_sd": round(float(np.std(full)), 4),
                      "proxy_mean": round(float(np.mean(prox)), 4),
@@ -68,33 +47,13 @@ def main():
 
     models = {"xgb_cox": xgb_cox, "xgb_aft": xgb_aft}
     if HAVE_CAT:
-        models["cat_aft"] = lambda a, b, c, d: cat_aft(a, b, c, d)
+        models["cat_aft"] = cat_aft
     for name, fn in models.items():
-        per_seed = []
-        for seed in SEEDS:
-            folds = make_folds(t, e, 5, seed)
-            oof = np.zeros(len(t))
-            for trn, va in folds:
-                oof[va] = fn(Xv[trn], t[trn], e[trn], Xv[va])
-            per_seed.append(oof)
-        store[name] = np.array(per_seed)
-        log(name, per_seed)
+        store[name] = repeated_oof(fn, Xv, t, e, SEEDS)
+        log(name, store[name])
         print(f"   [{time.time()-t0:6.1f}s]", flush=True)
 
-    rk = lambda a: rankdata(a) / len(a)
-
-    def z(a):
-        return (a - a.mean()) / (a.std() + 1e-12)
-
-    def blend(weights, kind="rank"):
-        per_seed = []
-        for s in range(len(SEEDS)):
-            parts = []
-            for k, w in weights.items():
-                v = store[k][s]
-                parts.append((rk(v) if kind == "rank" else z(v)) * w)
-            per_seed.append(np.sum(parts, axis=0))
-        return np.array(per_seed)
+    blend = lambda weights, kind="rank": blend_per_seed(store, weights, kind)
 
     combos = {
         "blend_cox+aft_rank_eq": ({"xgb_cox": 0.5, "xgb_aft": 0.5}, "rank"),

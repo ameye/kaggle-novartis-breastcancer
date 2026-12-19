@@ -20,9 +20,9 @@ from scipy.stats import rankdata
 warnings.filterwarnings("ignore")
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
-from design_v3 import build_design_v3  # noqa: E402
-from exp_v3_models import xgb_aft, xgb_cox  # noqa: E402
-from cv import make_folds  # noqa: E402
+from design_v3 import build_design_v3
+from models import xgb_aft, xgb_cox
+from cv import make_folds
 
 SRC = ROOT / "data"
 TABLES = ["VS", "ECOG", "ECG", "QS1", "QS2", "PriorMED", "PriorRAD", "PriorSUR"]

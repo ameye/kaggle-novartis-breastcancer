@@ -25,6 +25,10 @@ each STUDYTYPE stratum and averaged 50/50. Higher `prediction` = higher progress
 - `src/eda.py` — full EDA (11 figures, 8 tables, `reports/eda/summary.json`)
 - `src/report.py` — builds the self-contained HTML + Markdown EDA report
 - `src/cv.py` — 5-fold stratified CV (event × follow-up quartile)
+- `src/common.py` — shared paths, seeds, rank/z-score helpers, trial-proxy mask, repeated-CV OOF + blend helpers
+- `src/models.py` — shared model fitters (XGB-Cox/AFT, CatBoost SurvivalAft, RSF, Coxnet, GBSA); one signature
+  `fn(X_tr, t_tr, e_tr, X_va) -> risk`, CatBoost/scikit-survival imported lazily
+- `tests/` — pytest suite on synthetic data (metric vs lifelines, CV folds, helpers, fitters)
 - `src/run_models.py` — CV benchmark: Coxnet, RSF, GBSA, XGB-Cox, XGB-AFT, blends
 - `src/model_report.py` — `reports/models/MODEL_REPORT.md` + `cv_comparison.png`
 - `src/predict.py` — trains the CV-best 5-model blend on all train, writes `submission.csv`
@@ -98,6 +102,14 @@ env -u PYTHONPATH /opt/data/venv-kaggle/bin/python src/run_models.py
 env -u PYTHONPATH /opt/data/venv-kaggle/bin/python src/model_report.py
 env -u PYTHONPATH /opt/data/venv-kaggle/bin/python src/predict.py
 env -u PYTHONPATH /opt/data/venv-kaggle/bin/python src/make_kernel.py
+```
+
+Windows alternative (uv, Python 3.13):
+
+```powershell
+uv venv .venv --python 3.13
+uv pip install --python .venv\Scripts\python.exe -r requirements.txt pytest
+.venv\Scripts\python.exe -m pytest -q
 ```
 
 

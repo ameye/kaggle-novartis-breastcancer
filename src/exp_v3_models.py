@@ -6,46 +6,20 @@ Logs full and trial-proxy OOF C.
 """
 from __future__ import annotations
 
-import sys
 import time
 import warnings
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import xgboost as xgb
 from scipy.stats import rankdata
 
+from common import OUT, SEED, rank01, trial_proxy_mask
+from cv import make_folds
+from design_v3 import build_design_v3
+from metrics import _c_index_one
+from models import cat_aft, xgb_aft, xgb_cox
+
 warnings.filterwarnings("ignore")
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "src"))
-from cv import make_folds  # noqa: E402
-from design_v3 import build_design_v3  # noqa: E402
-from metrics import _c_index_one  # noqa: E402
-
-OUT = ROOT / "reports" / "models"
-SEED = 42
-
-COX_PARAMS = dict(objective="survival:cox", eval_metric="cox-nloglik", eta=0.02, max_depth=3,
-                  subsample=0.9, colsample_bytree=0.2, min_child_weight=5, reg_lambda=1.0,
-                  tree_method="hist", seed=SEED)
-AFT_PARAMS = dict(objective="survival:aft", eval_metric="aft-nloglik", eta=0.02, max_depth=2,
-                  subsample=0.7, colsample_bytree=0.2, min_child_weight=15, reg_lambda=10.0,
-                  tree_method="hist", seed=SEED)
-
-
-def xgb_cox(Xtr, t, e, Xva, rounds=800, **over):
-    p = dict(COX_PARAMS); p.update(over)
-    d = xgb.DMatrix(Xtr, label=np.where(e == 1, t, -t), missing=np.nan)
-    return xgb.train(p, d, num_boost_round=rounds).predict(xgb.DMatrix(Xva, missing=np.nan))
-
-
-def xgb_aft(Xtr, t, e, Xva, rounds=800, **over):
-    p = dict(AFT_PARAMS); p.update(over)
-    d = xgb.DMatrix(Xtr, missing=np.nan)
-    d.set_float_info("label_lower_bound", t.astype(float))
-    d.set_float_info("label_upper_bound", np.where(e == 1, t.astype(float), np.inf))
-    return -xgb.train(p, d, num_boost_round=rounds).predict(xgb.DMatrix(Xva, missing=np.nan))
 
 
 def km_surv(time, event):
@@ -85,12 +59,8 @@ def main():
     t = y["PROGRESSDAY"].to_numpy(float)
     e = y["PROGRESS"].to_numpy(int)
     Xv = X.to_numpy(float)
-    tr = pd.read_csv(ROOT / "data" / "train.csv", low_memory=False).set_index("USUBJID").loc[X.index]
-    ecog = pd.read_csv(ROOT / "data" / "train" / "ECOG.csv").sort_values(["USUBJID", "ECOGDAY"])
-    ecog_first = ecog.groupby("USUBJID")["ECOG"].first().reindex(X.index)
-    rec = tr[["RECSTATUS1", "RECSTATUS2", "RECSTATUS3"]]
-    proxy = (tr["META"].eq(1) & ecog_first.le(1) & rec.notna().all(axis=1)).to_numpy()
     folds = make_folds(t, e, 5, SEED)
+    proxy = trial_proxy_mask(X.index)
     print(f"design {X.shape} | n={len(t)} events={e.sum()} proxy={proxy.sum()}", flush=True)
 
     oofs = {}
@@ -127,16 +97,6 @@ def main():
                                 aft_loss_distribution_scale=scale)))
 
     # --- CatBoost SurvivalAft with interval labels [t, t] event / [t, -1] censored
-    from catboost import CatBoostRegressor
-
-    def cat_aft(Xtr, ttr, etr, Xva, dist="Normal", scale=1.0, iters=300):
-        yy = np.column_stack([ttr, np.where(etr == 1, ttr, -1.0)])
-        m = CatBoostRegressor(loss_function=f"SurvivalAft:dist={dist};scale={scale}", iterations=iters,
-                              depth=4, learning_rate=0.05, l2_leaf_reg=8.0, random_seed=SEED,
-                              thread_count=3, verbose=0)
-        m.fit(Xtr, yy)
-        return -m.predict(Xva)
-
     log("cat_aft_normal", cv_loop(lambda a, b, c, d: cat_aft(a, b, c, d, "Normal", 1.0)))
     log("cat_aft_logistic", cv_loop(lambda a, b, c, d: cat_aft(a, b, c, d, "Logistic", 1.0)))
 
@@ -155,7 +115,7 @@ def main():
             oof_h[va] = clf.predict_proba(Xv[va])[:, 1]
         log(f"lgbm_ipcw_{h}d", oof_h)
 
-    ipcw_blend = np.mean([rankdata(oofs[f"lgbm_ipcw_{h}d"]) / len(t) for h in [365, 730, 1095]], axis=0)
+    ipcw_blend = np.mean([rank01(oofs[f"lgbm_ipcw_{h}d"]) for h in [365, 730, 1095]], axis=0)
     log("lgbm_ipcw_mean", ipcw_blend)
 
     # --- zero-dependency L2 Cox timing check (one fold) then 5-fold if feasible
@@ -179,8 +139,7 @@ def main():
         print("l2cox failed:", type(ex).__name__, str(ex)[:200], flush=True)
 
     # --- blend candidates (rank average)
-    rk = lambda a: rankdata(a) / len(a)
-    base = ["xgb_cox", "xgb_aft"]
+    rk = rank01
     log("blend_xgb_cox_aft", 0.5 * rk(oofs["xgb_cox"]) + 0.5 * rk(oofs["xgb_aft"]))
     for nm in ["cat_aft_normal", "lgbm_ipcw_mean"]:
         log(f"blend_cox_aft_{nm}", np.mean([rk(oofs[k]) for k in ["xgb_cox", "xgb_aft", nm]], axis=0))

@@ -7,65 +7,29 @@ Metrics logged for every experiment:
 """
 from __future__ import annotations
 
-import json
 import sys
 import time
 import warnings
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import xgboost as xgb
+
+from common import OUT, SEEDS, repeated_oof, seed_scores, trial_proxy_mask
+from design_v3 import build_design_v3
+from models import ROUNDS, XGB_FITTERS
 
 warnings.filterwarnings("ignore")
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "src"))
-from cv import make_folds  # noqa: E402
-from design_v3 import build_design_v3  # noqa: E402
-from metrics import _c_index_one  # noqa: E402
-
-OUT = ROOT / "reports" / "models"
 OUT.mkdir(parents=True, exist_ok=True)
-SEEDS = [42, 7, 2025, 101, 314]
-
-COX_PARAMS = dict(objective="survival:cox", eval_metric="cox-nloglik", eta=0.02, max_depth=3,
-                  subsample=0.9, colsample_bytree=0.2, min_child_weight=5, reg_lambda=1.0,
-                  tree_method="hist", seed=42)
-AFT_PARAMS = dict(objective="survival:aft", eval_metric="aft-nloglik", eta=0.02, max_depth=2,
-                  subsample=0.7, colsample_bytree=0.2, min_child_weight=15, reg_lambda=10.0,
-                  tree_method="hist", seed=42)
-ROUNDS = 800
-
-
-def xgb_predict(objective, Xtr, t, e, Xva, rounds=ROUNDS, **over):
-    if objective == "cox":
-        params = dict(COX_PARAMS); params.update(over)
-        d = xgb.DMatrix(Xtr, label=np.where(e == 1, t, -t), missing=np.nan)
-        bst = xgb.train(params, d, num_boost_round=rounds)
-        return bst.predict(xgb.DMatrix(Xva, missing=np.nan))
-    params = dict(AFT_PARAMS); params.update(over)
-    d = xgb.DMatrix(Xtr, missing=np.nan)
-    d.set_float_info("label_lower_bound", t.astype(float))
-    d.set_float_info("label_upper_bound", np.where(e == 1, t.astype(float), np.inf))
-    bst = xgb.train(params, d, num_boost_round=rounds)
-    return -bst.predict(xgb.DMatrix(Xva, missing=np.nan))
 
 
 def repeated_cv(X, t, e, objective, seeds=SEEDS, rounds=ROUNDS, **over):
-    """Return (per-seed OOF predictions list, list of (trial_proxy_mask))."""
-    oofs = []
-    for seed in seeds:
-        folds = make_folds(t, e, n_splits=5, seed=seed)
-        oof = np.zeros(len(t))
-        for tr, va in folds:
-            oof[va] = xgb_predict(objective, X[tr], t[tr], e[tr], X[va], rounds=rounds, **over)
-        oofs.append(oof)
-    return np.array(oofs)
+    """Per-seed OOF predictions of one XGB objective ("cox" or "aft"), shape (n_seeds, n)."""
+    fitter = XGB_FITTERS[objective]
+    return repeated_oof(lambda a, b, c, d: fitter(a, b, c, d, rounds=rounds, **over), X, t, e, seeds)
 
 
 def summarise(oofs, t, e, proxy, name, model, log_rows):
-    full = [_c_index_one(o, t, e) for o in oofs]
-    prox = [_c_index_one(o[proxy], t[proxy], e[proxy]) for o in oofs]
+    full, prox = seed_scores(oofs, t, e, proxy)
     row = {"experiment": name, "model": model, "full_mean": round(float(np.mean(full)), 4),
            "full_sd": round(float(np.std(full)), 4), "proxy_mean": round(float(np.mean(prox)), 4),
            "proxy_sd": round(float(np.std(prox)), 4),
@@ -82,13 +46,8 @@ def main():
     t0 = time.time()
     # trial-proxy reference slice computed from the base feature table
     X0, y, _, _ = build_design_v3(drop_qrs_pr=True, use_clinical=False, use_physio=False, use_ordinal=False)
-    # map back through raw columns present in base design after one-hot: META, ECOG_first, REC_STATUS_*
-    # rebuild the proxy mask directly from the raw data to avoid one-hot dependencies
-    tr = pd.read_csv(ROOT / "data" / "train.csv", low_memory=False).set_index("USUBJID").loc[X0.index]
-    ecog = pd.read_csv(ROOT / "data" / "train" / "ECOG.csv").sort_values(["USUBJID", "ECOGDAY"])
-    ecog_first = ecog.groupby("USUBJID")["ECOG"].first().reindex(X0.index)
-    rec = tr[["RECSTATUS1", "RECSTATUS2", "RECSTATUS3"]]
-    proxy = (tr["META"].eq(1) & ecog_first.le(1) & rec.notna().all(axis=1)).to_numpy()
+    # built from the raw tables, so it does not depend on one-hot columns in the design
+    proxy = trial_proxy_mask(X0.index)
     t = y["PROGRESSDAY"].to_numpy(float)
     e = y["PROGRESS"].to_numpy(int)
     print(f"n={len(t)} events={e.sum()} proxy_n={proxy.sum()} proxy_events={e[proxy].sum()}")

@@ -3,7 +3,6 @@ import time
 import warnings
 
 import numpy as np
-import pandas as pd
 
 warnings.filterwarnings("ignore")
 sys.path.insert(0, "src")
@@ -41,9 +40,6 @@ for name, yy in encodings.items():
                                   learning_rate=0.05, l2_leaf_reg=8.0, random_seed=42, thread_count=-1, verbose=0)
             m.fit(Xv[tr], yy[tr])
             oof[va] = m.predict(Xv[va])
-        c1 = _c_index_one(oof[: len(np.concatenate([va for _, va in folds[:2]]))][:0], t[:0], e[:0]) if False else \
-            _c_index_one(oof[np.concatenate([va for _, va in folds[:2]])], t[np.concatenate([va for _, va in folds[:2]])], e[np.concatenate([va for _, va in folds[:2]])])
-        # both orientations on pooled 2 folds
         idx = np.concatenate([va for _, va in folds[:2]])
         c_pos = _c_index_one(oof[idx], t[idx], e[idx])
         c_neg = _c_index_one(-oof[idx], t[idx], e[idx])
