@@ -124,3 +124,12 @@ The 6-row placeholder path is covered by the notebook smoke test.
 - new: `src/design_v3.py`, `src/cox_l2.py`, `src/exp_v3.py`, `src/exp_v3_models.py`, `src/exp_v3_blend.py`,
   `src/exp_v3_cat.py`, `src/smoke_synthetic_test.py`, `src/make_notebook_v3.py`,
   `notebooks/novartis_breastcancer_v3.ipynb`, result CSVs/logs under `reports/models/`
+
+---
+
+## 8. Kaggle verification of notebook v3
+
+- `notebooks/novartis_breastcancer_v3.ipynb` pushed as kernel `sanyaoluameye/novartis-notebook-v3` (Internet Off,
+  offline image has xgboost 3.4.1, catboost 1.2.10, lightgbm 4.6.0, torch 2.11.0+cpu) — ran **COMPLETE**.
+- Kaggle seed-42 CV: XGB-Cox 0.6203, XGB-AFT 0.6243, CatBoost-AFT 0.6189, equal z-score blend 0.6274.
+- Submission ref **60106005** → **public LB 0.69** (v2 was 0.68, v1 was 0.67). 2 submissions remaining today.

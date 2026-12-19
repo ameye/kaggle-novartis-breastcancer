@@ -124,4 +124,7 @@ Rejected on evidence: dropping visit-schedule features (hurts full and proxy), p
 Not implemented: PyTorch pairwise/discrete-time MLP (no local torch to validate; torch 2.11.0+cpu exists on
 Kaggle). Early stopping on the scored validation fold deliberately not used (biased OOF); fixed 800 rounds.
 
+Kaggle notebook v3: https://www.kaggle.com/code/sanyaoluameye/novartis-notebook-v3 — COMPLETE; submission ref
+60106005 scored **public LB 0.69** (v2 0.68, v1 0.67).
+
 Full details and numbers: `reports/models/ROUND3_CHANGELOG.md`.
