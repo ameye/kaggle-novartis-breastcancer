@@ -30,6 +30,10 @@ each STUDYTYPE stratum and averaged 50/50. Higher `prediction` = higher progress
 - `src/predict.py` — trains the CV-best 5-model blend on all train, writes `submission.csv`
 - `src/make_kernel.py` — generates the Kaggle Code Competition script + metadata
 - `kaggle_kernel/novartis_blend.py`, `kaggle_kernel/kernel-metadata.json` — submitted kernel
+- `src/make_notebook.py` — builds the uploadable .ipynb from the project sources
+- `notebooks/novartis_breastcancer_xgb_blend.ipynb` — **upload-ready notebook** (self-contained: feature
+  builder, 5-fold CV check, final XGB-Cox + XGB-AFT fit, `submission.csv`). Verified on Kaggle:
+  https://www.kaggle.com/code/sanyaoluameye/novartis-notebook-xgb-blend
 - `scripts/download_data.sh` — fetch + unpack competition data (kaggle CLI OAuth)
 - `reports/NOVARTIS_REPORT.html` / `.pdf` — merged EDA + modelling report (open the HTML; PDF for download)
 - `reports/NOVARTIS_REPORT.md` — Markdown summary
