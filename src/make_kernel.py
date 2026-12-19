@@ -11,10 +11,10 @@ ROOT = Path(__file__).resolve().parent.parent
 KDIR = ROOT / "kaggle_kernel"
 KDIR.mkdir(parents=True, exist_ok=True)
 
-nb = json.loads((ROOT / "notebooks" / "novartis_breastcancer_v3.ipynb").read_text())
+nb = json.loads((ROOT / "notebooks" / "novartis_breastcancer_v4.ipynb").read_text())
 code_cells = ["".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "code"]
 header = ("# Novartis - Breast Cancer Progression Prediction — Day-99 landmark survival model (v3)\n"
-          "# Generated from notebooks/novartis_breastcancer_v3.ipynb: EDA + v3 features + focused model search.\n\n")
+          "# Generated from notebooks/novartis_breastcancer_v4.ipynb: EDA + v3 features + focused model search.\n\n")
 (KDIR / "novartis_blend.py").write_text(header + "\n\n".join(code_cells))
 
 meta = {

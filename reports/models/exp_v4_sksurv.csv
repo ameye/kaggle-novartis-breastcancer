@@ -1,0 +1,12 @@
+model,full_c
+blend_xgb3+rsf_zs,0.6308
+blend_xgb3+rsf+gbsa150_zs,0.6298
+blend_xgb3+coxnet_zs,0.6298
+blend_xgb3+gbsa150_zs,0.6285
+blend_xgb3_zs_zs,0.6279
+blend_xgb3+gbsa250_zs,0.6276
+"rsf(500,leaf15)",0.6215
+gbsa_150_d2,0.6208
+gbsa_250_d2_lr03,0.616
+gbsa_200_d1,0.6146
+coxnet(l1=0.5),0.5931

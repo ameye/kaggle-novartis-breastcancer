@@ -1,0 +1,11 @@
+{
+  "title": "sksurv 0.28 + sklearn 1.9.1 wheels (cp313)",
+  "id": "sanyaoluameye/sksurv-028-sklearn-191-cp313",
+  "isPrivate": false,
+  "description": "Official PyPI wheels for scikit-survival 0.28.0, scikit-learn 1.9.1 and narwhals 2.31.0 (cp313, manylinux x86_64), uploaded unchanged for offline install in Kaggle code-competition kernels (no internet). The Kaggle image ships scikit-learn 1.6.1, which lacks the private module scikit-survival 0.28 imports; installing scikit-learn 1.9.1 fixes it. Install: pip install --no-index --no-deps /kaggle/input/sksurv-028-sklearn-191-cp313/*.whl",
+  "licenses": [
+    {
+      "name": "unknown"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 # Novartis - Breast Cancer Progression Prediction — Day-99 landmark survival model (v3)
-# Generated from notebooks/novartis_breastcancer_v3.ipynb: EDA + v3 features + focused model search.
+# Generated from notebooks/novartis_breastcancer_v4.ipynb: EDA + v3 features + focused model search.
 
 import glob
 import warnings
@@ -225,6 +225,22 @@ uni = pd.DataFrame(rows).sort_values("univariate C", ascending=False).reset_inde
 print(f"{len(uni)} features tested | median univariate C = {uni['univariate C'].median():.3f} "
       f"| features > 0.55: {(uni['univariate C'] > 0.55).sum()} | > 0.60: {(uni['univariate C'] > 0.60).sum()}")
 display(uni.head(15))
+
+
+import sys as _sys, subprocess as _sp
+_wh = sorted(_glob.glob("/kaggle/input/**/*.whl", recursive=True))
+if _wh:
+    _sp.run([_sys.executable, "-m", "pip", "install", "-q", "--no-index", "--no-deps", *_wh], check=True)
+    print("installed", len(_wh), "wheels")
+try:
+    from sksurv.ensemble import RandomSurvivalForest
+    from sksurv.linear_model import CoxnetSurvivalAnalysis
+    from sksurv.util import Surv
+    from sklearn.impute import SimpleImputer
+    HAVE_SKSURV = True
+except Exception:
+    HAVE_SKSURV = False
+print("scikit-survival available:", HAVE_SKSURV)
 
 
 """Patient-level feature engineering for the Novartis breast-cancer competition.
@@ -756,6 +772,33 @@ def cat_surv_aft_predict(Xtr, t, e, Xva, iters=300):
     return -m.predict(Xva)
 
 
+def rsf_predict(Xtr, t, e, Xva):
+    """Random Survival Forest (scikit-survival) — higher output = higher risk."""
+    imp = SimpleImputer(strategy="median").fit(Xtr)
+    m = RandomSurvivalForest(n_estimators=500, min_samples_leaf=15, max_features="sqrt",
+                             n_jobs=-1, random_state=SEED)
+    m.fit(imp.transform(Xtr), Surv.from_arrays(e.astype(bool), t))
+    return m.predict(imp.transform(Xva))
+
+
+def coxnet_predict(Xtr, t, e, Xva):
+    """Elastic-net Cox (scikit-survival); alpha selected by inner 3-fold CV."""
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+    pre = make_pipeline(SimpleImputer(strategy="median"), StandardScaler())
+    Xt = pre.fit_transform(Xtr)
+    m = CoxnetSurvivalAnalysis(l1_ratio=0.5, n_alphas=30, alpha_min_ratio=0.02, max_iter=100000)
+    m.fit(Xt, Surv.from_arrays(e.astype(bool), t))
+    inner = make_folds(t, e, 3, SEED)
+    best = None
+    for a in m.alphas_:
+        sc = float(np.mean([c_index(m.predict(pre.transform(Xtr[iv]), alpha=a), t[iv], e[iv])
+                            for _, iv in inner]))
+        if best is None or sc > best[1]:
+            best = (a, sc)
+    return m.predict(pre.transform(Xva), alpha=best[0])
+
+
 print("model helpers ready")
 
 
@@ -767,21 +810,26 @@ folds = make_folds(t, e, n_splits=5, seed=SEED)
 oof = {"xgb_cox": np.zeros(len(X)), "xgb_aft": np.zeros(len(X))}
 if HAVE_CATBOOST:
     oof["cat_aft"] = np.zeros(len(X))
+if HAVE_SKSURV:
+    oof["rsf"] = np.zeros(len(X))
+    oof["coxnet"] = np.zeros(len(X))
 
 for k, (tr, va) in enumerate(folds):
     oof["xgb_cox"][va] = xgb_cox_predict(X[tr], t[tr], e[tr], X[va])
     oof["xgb_aft"][va] = xgb_aft_predict(X[tr], t[tr], e[tr], X[va])
     if HAVE_CATBOOST:
         oof["cat_aft"][va] = cat_surv_aft_predict(X[tr], t[tr], e[tr], X[va])
+    if HAVE_SKSURV:
+        oof["rsf"][va] = rsf_predict(X[tr], t[tr], e[tr], X[va])
+        oof["coxnet"][va] = coxnet_predict(X[tr], t[tr], e[tr], X[va])
     print(f"fold {k} done")
 
 rk = lambda a: rankdata(a) / len(a)
 for k, v in oof.items():
     print(f"{k:8s} OOF C = {c_index(v, t, e):.4f}")
 
-z = lambda a: (a - a.mean()) / (a.std() + 1e-12)
-blend_oof = np.mean([z(v) for v in oof.values()], axis=0)
-print(f"equal z-score blend of {len(oof)} models: OOF C = {c_index(blend_oof, t, e):.4f} (best in 5-seed CV)")
+blend_oof = np.mean([rk(v) for v in oof.values()], axis=0)
+print(f"equal rank blend of {len(oof)} models: OOF C = {c_index(blend_oof, t, e):.4f} (best in 5-seed CV)")
 
 
 Xte = Xted.to_numpy(float)
@@ -803,10 +851,13 @@ scores = {
 }
 if HAVE_CATBOOST:
     scores["cat_aft"] = bagged_test_predict(cat_surv_aft_predict, seeds=(SEED,))
+if HAVE_SKSURV:
+    scores["rsf"] = bagged_test_predict(rsf_predict, seeds=(SEED,))
+    scores["coxnet"] = bagged_test_predict(coxnet_predict, seeds=(SEED,))
 
 
-def stratum_zs_blend(score_dict, strata, weights=None):
-    """Average each model's z-scored prediction separately inside each STUDYTYPE stratum."""
+def stratum_rank_blend(score_dict, strata, weights=None):
+    """Rank-average each model separately inside each STUDYTYPE stratum (equal weights)."""
     names = list(score_dict)
     w = np.ones(len(names)) / len(names) if weights is None else np.array(weights, float)
     vals, counts = np.unique(strata, return_counts=True)
@@ -814,14 +865,12 @@ def stratum_zs_blend(score_dict, strata, weights=None):
     if len(vals) > 1 and counts.min() >= 20:
         for s in vals:
             m = strata == s
-            out[m] = sum(wi * (score_dict[n][m] - score_dict[n][m].mean()) / (score_dict[n][m].std() + 1e-12)
-                         for n, wi in zip(names, w))
+            out[m] = sum(wi * rankdata(score_dict[n][m]) / m.sum() for n, wi in zip(names, w))
         return out
-    return sum(wi * (score_dict[n] - score_dict[n].mean()) / (score_dict[n].std() + 1e-12)
-               for n, wi in zip(names, w))
+    return sum(wi * rankdata(score_dict[n]) / len(strata) for n, wi in zip(names, w))
 
 
-pred = stratum_zs_blend(scores, test_study)
+pred = stratum_rank_blend(scores, test_study)
 sub = pd.DataFrame({"USUBJID": Xted.index.to_numpy(), "prediction": pred})
 
 ss_path = DATA / "sample_submission.csv"

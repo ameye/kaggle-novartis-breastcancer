@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC_NB = ROOT / "notebooks" / "novartis_breastcancer_xgb_blend.ipynb"
-OUT = ROOT / "notebooks" / "novartis_breastcancer_v3.ipynb"
+OUT = ROOT / "notebooks" / "novartis_breastcancer_v4.ipynb"
 
 
 def md(s: str) -> dict:
@@ -60,9 +60,10 @@ stratum (interventional trial vs observational registry) and averaged 50/50. Hig
 4. *Submit to competition* → this kernel version, file `submission.csv`.
 
 **Repeated CV (5 seeds × 5 folds, train STUDYTYPE = 2, n = 1,146, 606 events):** pooled OOF Harrell C —
-equal z-score blend of XGB-Cox + XGB-AFT + CatBoost SurvivalAft **0.6260 ± 0.0052** (trial-proxy slice
-0.6120 ± 0.0036); CatBoost SurvivalAft 0.6231; XGB-AFT 0.6205; XGB-Cox 0.6149. This notebook runs a
-single-seed 5-fold CV for speed and then bagged final predictions across folds/seeds.
+5-model equal rank blend (XGB-Cox + XGB-AFT + CatBoost + RSF + Coxnet) **0.6295 ± 0.0038** (trial-proxy
+slice 0.6168 ± 0.0028); 3-model XGB/CatBoost blend 0.6260; CatBoost 0.6231; XGB-AFT 0.6205; RSF 0.6182;
+XGB-Cox 0.6149. This notebook runs a single-seed 5-fold CV for speed and then bagged final predictions
+across folds/seeds.
 """)
 
 build_features_src = (ROOT / "src" / "build_features.py").read_text().replace(
@@ -75,6 +76,29 @@ design_src = re.sub(r"sys\.path\.insert\(0, str\(ROOT / \"src\"\)\)\n", "", desi
 design_src = design_src.replace("from build_features import build_datasets  # noqa: E402\n", "")
 
 cells = list(kept)
+
+cells.append(md("""## 0.1 · Offline install of scikit-survival (RSF + Coxnet)
+
+The Kaggle offline image ships scikit-learn 1.6.1, which scikit-survival 0.28 cannot import; the three
+official PyPI wheels (sksurv 0.28, sklearn 1.9.1, narwhals) are published as a public dataset
+(`sanyaoluameye/sksurv-028-sklearn-191-cp313`) so the notebook can install them with Internet off.
+Locally they are already installed, so this cell is a no-op.
+"""))
+cells.append(code("""import sys as _sys, subprocess as _sp
+_wh = sorted(_glob.glob("/kaggle/input/**/*.whl", recursive=True))
+if _wh:
+    _sp.run([_sys.executable, "-m", "pip", "install", "-q", "--no-index", "--no-deps", *_wh], check=True)
+    print("installed", len(_wh), "wheels")
+try:
+    from sksurv.ensemble import RandomSurvivalForest
+    from sksurv.linear_model import CoxnetSurvivalAnalysis
+    from sksurv.util import Surv
+    from sklearn.impute import SimpleImputer
+    HAVE_SKSURV = True
+except Exception:
+    HAVE_SKSURV = False
+print("scikit-survival available:", HAVE_SKSURV)
+"""))
 
 cells.append(md("""## 3 · Feature engineering
 
@@ -131,8 +155,12 @@ cells.append(md("""## 5 · Validation and models
 - **XGB-AFT** `survival:aft`, eta .02, depth 2, colsample .2, subsample .7, min_child_weight 15, l2 10, 800 rounds
 - **CatBoost SurvivalAft** (if installed): interval labels `[t, t]` for events and `[t, -1]` for censored,
   `SurvivalAft:dist=Normal;scale=1.0`, 300 iterations, depth 4, lr .05; risk = −prediction.
+- **Random Survival Forest** (scikit-survival): 500 trees, min leaf 15, sqrt features, median imputation.
+- **Coxnet** (scikit-survival): elastic-net Cox, l1_ratio 0.5, alpha by inner 3-fold CV, standardised.
 
-Repeated 5 × 5 CV is run in the project repo (`src/exp_v3_blend.py`); the notebook runs one seed.
+Repeated 5 × 5 CV (project repo, `src/exp_v4_rsf_repeat.py`) — the 5-model equal rank blend scores
+**0.6295 ± 0.0038** full OOF C and **0.6168 ± 0.0028** on the trial-proxy slice (vs 0.6260 / 0.6120 for
+the 3-model blend). This notebook runs one seed for speed.
 """))
 cells.append(code('''def make_folds(time, event, n_splits=5, seed=SEED):
     bins = pd.qcut(pd.Series(time), 4, labels=False, duplicates="drop")
@@ -180,6 +208,33 @@ def cat_surv_aft_predict(Xtr, t, e, Xva, iters=300):
     return -m.predict(Xva)
 
 
+def rsf_predict(Xtr, t, e, Xva):
+    """Random Survival Forest (scikit-survival) — higher output = higher risk."""
+    imp = SimpleImputer(strategy="median").fit(Xtr)
+    m = RandomSurvivalForest(n_estimators=500, min_samples_leaf=15, max_features="sqrt",
+                             n_jobs=-1, random_state=SEED)
+    m.fit(imp.transform(Xtr), Surv.from_arrays(e.astype(bool), t))
+    return m.predict(imp.transform(Xva))
+
+
+def coxnet_predict(Xtr, t, e, Xva):
+    """Elastic-net Cox (scikit-survival); alpha selected by inner 3-fold CV."""
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+    pre = make_pipeline(SimpleImputer(strategy="median"), StandardScaler())
+    Xt = pre.fit_transform(Xtr)
+    m = CoxnetSurvivalAnalysis(l1_ratio=0.5, n_alphas=30, alpha_min_ratio=0.02, max_iter=100000)
+    m.fit(Xt, Surv.from_arrays(e.astype(bool), t))
+    inner = make_folds(t, e, 3, SEED)
+    best = None
+    for a in m.alphas_:
+        sc = float(np.mean([c_index(m.predict(pre.transform(Xtr[iv]), alpha=a), t[iv], e[iv])
+                            for _, iv in inner]))
+        if best is None or sc > best[1]:
+            best = (a, sc)
+    return m.predict(pre.transform(Xva), alpha=best[0])
+
+
 print("model helpers ready")
 '''))
 
@@ -191,21 +246,26 @@ folds = make_folds(t, e, n_splits=5, seed=SEED)
 oof = {"xgb_cox": np.zeros(len(X)), "xgb_aft": np.zeros(len(X))}
 if HAVE_CATBOOST:
     oof["cat_aft"] = np.zeros(len(X))
+if HAVE_SKSURV:
+    oof["rsf"] = np.zeros(len(X))
+    oof["coxnet"] = np.zeros(len(X))
 
 for k, (tr, va) in enumerate(folds):
     oof["xgb_cox"][va] = xgb_cox_predict(X[tr], t[tr], e[tr], X[va])
     oof["xgb_aft"][va] = xgb_aft_predict(X[tr], t[tr], e[tr], X[va])
     if HAVE_CATBOOST:
         oof["cat_aft"][va] = cat_surv_aft_predict(X[tr], t[tr], e[tr], X[va])
+    if HAVE_SKSURV:
+        oof["rsf"][va] = rsf_predict(X[tr], t[tr], e[tr], X[va])
+        oof["coxnet"][va] = coxnet_predict(X[tr], t[tr], e[tr], X[va])
     print(f"fold {k} done")
 
 rk = lambda a: rankdata(a) / len(a)
 for k, v in oof.items():
     print(f"{k:8s} OOF C = {c_index(v, t, e):.4f}")
 
-z = lambda a: (a - a.mean()) / (a.std() + 1e-12)
-blend_oof = np.mean([z(v) for v in oof.values()], axis=0)
-print(f"equal z-score blend of {len(oof)} models: OOF C = {c_index(blend_oof, t, e):.4f} (best in 5-seed CV)")
+blend_oof = np.mean([rk(v) for v in oof.values()], axis=0)
+print(f"equal rank blend of {len(oof)} models: OOF C = {c_index(blend_oof, t, e):.4f} (best in 5-seed CV)")
 '''))
 
 cells.append(md("""### 5.1 Shift robustness — what was checked and rejected
@@ -224,10 +284,10 @@ cells.append(md("""### 5.1 Shift robustness — what was checked and rejected
 
 cells.append(md("""## 6 · Final model — bagged predictions and stratum-aware blend
 
-Each model is trained on every fold of two seeds (10 models per family; CatBoost on one seed for runtime)
-and its `test` predictions are averaged on the risk scale. The model families are then rank-blended
-**separately inside each `STUDYTYPE` stratum** when every stratum has ≥20 patients (the metric is computed
-within stratum); on a tiny placeholder the blend falls back to global ranks.
+Each model is trained on every fold of two seeds (10 models per family; CatBoost, RSF and Coxnet on one
+seed for runtime) and its `test` predictions are averaged on the risk scale. The five model families are then
+**rank-blended equally, separately inside each `STUDYTYPE` stratum** when every stratum has ≥20 patients
+(the metric is computed within stratum); on a tiny placeholder the blend falls back to global ranks.
 """))
 cells.append(code('''Xte = Xted.to_numpy(float)
 test_study = test_raw.set_index("USUBJID").loc[Xted.index, "STUDYTYPE"].to_numpy()
@@ -248,10 +308,13 @@ scores = {
 }
 if HAVE_CATBOOST:
     scores["cat_aft"] = bagged_test_predict(cat_surv_aft_predict, seeds=(SEED,))
+if HAVE_SKSURV:
+    scores["rsf"] = bagged_test_predict(rsf_predict, seeds=(SEED,))
+    scores["coxnet"] = bagged_test_predict(coxnet_predict, seeds=(SEED,))
 
 
-def stratum_zs_blend(score_dict, strata, weights=None):
-    """Average each model's z-scored prediction separately inside each STUDYTYPE stratum."""
+def stratum_rank_blend(score_dict, strata, weights=None):
+    """Rank-average each model separately inside each STUDYTYPE stratum (equal weights)."""
     names = list(score_dict)
     w = np.ones(len(names)) / len(names) if weights is None else np.array(weights, float)
     vals, counts = np.unique(strata, return_counts=True)
@@ -259,14 +322,12 @@ def stratum_zs_blend(score_dict, strata, weights=None):
     if len(vals) > 1 and counts.min() >= 20:
         for s in vals:
             m = strata == s
-            out[m] = sum(wi * (score_dict[n][m] - score_dict[n][m].mean()) / (score_dict[n][m].std() + 1e-12)
-                         for n, wi in zip(names, w))
+            out[m] = sum(wi * rankdata(score_dict[n][m]) / m.sum() for n, wi in zip(names, w))
         return out
-    return sum(wi * (score_dict[n] - score_dict[n].mean()) / (score_dict[n].std() + 1e-12)
-               for n, wi in zip(names, w))
+    return sum(wi * rankdata(score_dict[n]) / len(strata) for n, wi in zip(names, w))
 
 
-pred = stratum_zs_blend(scores, test_study)
+pred = stratum_rank_blend(scores, test_study)
 sub = pd.DataFrame({"USUBJID": Xted.index.to_numpy(), "prediction": pred})
 
 ss_path = DATA / "sample_submission.csv"
@@ -336,6 +397,9 @@ cells.append(md("""## 8 · Notes, validation evidence and rejected ideas
   (`src/cox_l2.py`) but is too slow (~13 s/fold) and scored only ≈0.60 OOF → not used.
 - **LightGBM IPCW binary classifiers** at 1/2/3 years scored 0.6159 combined (seed 42) — below the
   boosting survival models, not included.
+- **scikit-survival models (RSF, Coxnet)** are reinstated via the public wheel dataset
+  `sanyaoluameye/sksurv-028-sklearn-191-cp313` (sksurv 0.28 + sklearn 1.9.1 + narwhals). RSF adds real
+  diversity: the 5-model blend beats the 3-model blend by +0.0035 full and +0.005 proxy in repeated CV.
 - **PyTorch** is present on the Kaggle image (2.11.0+cpu) but not in the local environment, so the
   pairwise-concordance / discrete-time MLP was not implemented/validated — open item.
 - The **trial-proxy slice** (META=1, ECOG≤1, complete receptor records) consistently scores ~0.01–0.02

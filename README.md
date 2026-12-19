@@ -107,7 +107,7 @@ Trial-proxy slice = META==1 & baseline ECOG≤1 & complete receptor records (n=8
 
 | model / blend | full OOF C (mean ± SD) | trial-proxy OOF C (mean ± SD) |
 |---|---|---|
-| **XGB-Cox + XGB-AFT + CatBoost-AFT, z-score blend** | **0.6260 ± 0.0052** | **0.6120 ± 0.0036** |
+| **XGB-Cox + XGB-AFT + CatBoost + RSF + Coxnet, equal rank blend (v4)** | **0.6295 ± 0.0038** | **0.6168 ± 0.0028** |
 | same, rank-average blend | 0.6254 ± 0.0056 | 0.6109 ± 0.0038 |
 | CatBoost SurvivalAft (interval labels) | 0.6231 ± 0.0065 | 0.6091 ± 0.0075 |
 | XGB-AFT | 0.6205 ± 0.0055 | 0.6097 ± 0.0044 |
@@ -126,5 +126,9 @@ Kaggle). Early stopping on the scored validation fold deliberately not used (bia
 
 Kaggle notebook v3: https://www.kaggle.com/code/sanyaoluameye/novartis-notebook-v3 — COMPLETE; submission ref
 60106005 scored **public LB 0.69** (v2 0.68, v1 0.67).
+
+Round 4 adds scikit-survival RSF (0.6182) + Coxnet via a public offline wheel dataset
+(`sanyaoluameye/sksurv-028-sklearn-191-cp313`) — the 5-model rank blend lifts full OOF C 0.6260 → 0.6295
+and trial-proxy 0.6120 → 0.6168 in repeated CV. Notebook v4: `notebooks/novartis_breastcancer_v4.ipynb`.
 
 Full details and numbers: `reports/models/ROUND3_CHANGELOG.md`.

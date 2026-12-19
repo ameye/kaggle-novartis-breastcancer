@@ -133,3 +133,25 @@ The 6-row placeholder path is covered by the notebook smoke test.
   offline image has xgboost 3.4.1, catboost 1.2.10, lightgbm 4.6.0, torch 2.11.0+cpu) — ran **COMPLETE**.
 - Kaggle seed-42 CV: XGB-Cox 0.6203, XGB-AFT 0.6243, CatBoost-AFT 0.6189, equal z-score blend 0.6274.
 - Submission ref **60106005** → **public LB 0.69** (v2 was 0.68, v1 was 0.67). 2 submissions remaining today.
+
+---
+
+## 9. Round 4 — reinstate scikit-survival models via offline wheels (blend +0.0035)
+
+- The Kaggle offline image ships scikit-learn 1.6.1, which scikit-survival 0.28 cannot import
+  (`sklearn.ensemble._bootstrap` was removed). Fixed by publishing the three official PyPI wheels as a
+  **public dataset** `sanyaoluameye/sksurv-028-sklearn-191-cp313` (sksurv 0.28.0 + scikit-learn 1.9.1 +
+  narwhals 2.31.0, cp313 manylinux) and installing them with `pip --no-index --no-deps`. Verified on Kaggle
+  (probe kernel `novartis-offline-probe2` v4: **COMPLETE** — sklearn 1.9.1 + sksurv 0.28 coexist with
+  xgboost 3.4.1, catboost 1.2.10, lightgbm 4.6.0).
+- **Repeated CV (5 × 5) additions:**
+  - Random Survival Forest (500 trees, leaf 15): **0.6182 ± 0.0048** full, **0.6116 ± 0.0048** proxy
+    (best trial-proxy score of any single model).
+  - Coxnet (l1 0.5, inner-CV alpha): 0.5921 ± 0.0051 full, 0.5837 ± 0.0076 proxy.
+  - **5-model equal rank blend (XGB-Cox + XGB-AFT + CatBoost + RSF + Coxnet): 0.6295 ± 0.0038 full,
+    0.6168 ± 0.0028 proxy** — beats the 3-model blend (0.6260 / 0.6120) on both. z-score variant 0.6293/0.6160.
+- **Rejected in round 4:** GBSA (0.6208; highly correlated with XGBoost, no blend gain — +gbsa150 gave
+  0.6285 < +rsf 0.6308 at seed 42), L2 Cox (slow/weak), LightGBM IPCW.
+- Notebook v4 (`notebooks/novartis_breastcancer_v4.ipynb`, generator `src/make_notebook_v3.py`, 35 cells):
+  offline-install cell + RSF/Coxnet models + 5-model within-STUDYTYPE rank blend. Kernel:
+  `sanyaoluameye/novartis-notebook-v4` (to be pushed).

@@ -1,0 +1,9 @@
+rsf            full 0.6182±0.0048 | proxy 0.6116±0.0048 [241.1s]
+coxnet         full 0.5921±0.0051 | proxy 0.5837±0.0076 [274.8s]
+blend(xgb_cox+xgb_aft+cat_aft+rsf, z) full 0.6276±0.0054 | proxy 0.6148±0.0040
+blend(xgb_cox+xgb_aft+cat_aft+rsf, rank) full 0.6270±0.0054 | proxy 0.6139±0.0039
+blend(xgb_cox+xgb_aft+cat_aft+coxnet, z) full 0.6271±0.0033 | proxy 0.6129±0.0024
+blend(xgb_cox+xgb_aft+cat_aft+coxnet, rank) full 0.6277±0.0032 | proxy 0.6140±0.0023
+blend(xgb_cox+xgb_aft+cat_aft+rsf+coxnet, z) full 0.6293±0.0041 | proxy 0.6160±0.0032
+blend(xgb_cox+xgb_aft+cat_aft+rsf+coxnet, rank) full 0.6295±0.0038 | proxy 0.6168±0.0028
+total 276.2
