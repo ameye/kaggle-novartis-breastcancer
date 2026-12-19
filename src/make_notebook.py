@@ -102,7 +102,8 @@ cells.append(code('''def find_data_root() -> Path:
         p = Path(c).parent
         if (p / "train").is_dir():
             return p
-    for c in [Path("data"), Path("/opt/data/kaggle-novartis-breastcancer/data")]:
+    # local runs: a notebook kernel starts in the notebook's folder, so also look in parent folders
+    for c in [b / "data" for b in (Path.cwd(), *Path.cwd().parents)] + [Path("/opt/data/kaggle-novartis-breastcancer/data")]:
         if (c / "train.csv").exists() and (c / "train").is_dir():
             return c
     raise FileNotFoundError("Competition data not found (add the competition as an input on Kaggle)")
