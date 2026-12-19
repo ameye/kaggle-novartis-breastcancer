@@ -156,3 +156,21 @@ The 6-row placeholder path is covered by the notebook smoke test.
   offline-install cell + RSF/Coxnet models + 5-model within-STUDYTYPE rank blend. Kernel `sanyaoluameye/novartis-notebook-v4` v2 (install-before-import fixed) ran COMPLETE on Kaggle —
   5-model seed-42 blend 0.6322 — and scored **public LB 0.69** (unchanged from v3: the +0.0035 CV gain is
   within public-LB noise; the private LB will decide). Submission ref below.
+
+---
+
+## 10. Round 5 — Optuna-tuned hyperparameters (external edit, validated + submitted here)
+
+- Tuned each family on seed-averaged OOF C (objective = mean − 0.5·SD over search seeds {42,7,2025}), defaults
+  enqueued as trial 0, then **confirmed on unseen seeds {101,314,11,29,53}** (the number that counts).
+- Per-model confirm deltas (full / trial-proxy): xgb_cox **+0.010 / +0.0197**, coxnet **+0.0246 / +0.0269**,
+  rsf +0.0019/+0.0046, xgb_aft +0.0019/+0.0016, cat_aft +0.0018/+0.0016.
+- **5-model equal rank blend, unseen confirm seeds: 0.6331 ± 0.0043 full / 0.6225 ± 0.0033 proxy** vs defaults
+  0.6297 / 0.6160 — beats v4 on every confirm seed. Seed-42 local smoke 0.6392; Kaggle v5 COMPLETE 0.6390
+  (xgb_cox 0.6251, xgb_aft 0.6304, cat_aft 0.6298, rsf 0.6220, coxnet 0.6339).
+- Notable: tuned coxnet (l1_ratio 0.113, alpha_min_ratio 0.0966) goes 0.593 → 0.634 seed-42 — now the strongest
+  single model. Tuned xgb_cox (depth 2, colsample 0.085, mcw 37, λ 0.885, 300 rounds) lifts proxy +0.0197.
+- 26 tests pass (tests/: metrics/cv/models/tune; real-data test included). Notebook v5 is offline-safe:
+  no optuna/mlflow at runtime; tuned values are hardcoded constants; sksurv wheel install cell retained.
+- **Submission: blocked today by the 3/day cap (all three used). Auto-submit scheduled 00:05 UTC via cron
+  job 9f52e53ec397.**
