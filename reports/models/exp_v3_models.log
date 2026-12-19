@@ -1,0 +1,44 @@
+design (1146, 581) | n=1146 events=606 proxy=818
+xgb_cox                                full 0.6215 | proxy 0.6057  [ 29.9s]
+xgb_aft                                full 0.6262 | proxy 0.6152  [ 42.9s]
+xgb_aft_logistic_s1.0                  full 0.6208 | proxy 0.6095  [ 58.4s]
+xgb_aft_logistic_s2.0                  full 0.6048 | proxy 0.5935  [ 71.1s]
+xgb_aft_extreme_s1.0                   full 0.6203 | proxy 0.6100  [ 90.9s]
+xgb_aft_extreme_s2.0                   full 0.6177 | proxy 0.6099  [103.2s]
+xgb_aft_normal_s0.5                    full 0.6224 | proxy 0.6074  [116.4s]
+xgb_aft_normal_s1.5                    full 0.6206 | proxy 0.6110  [130.2s]
+cat_aft_normal                         full 0.6183 | proxy 0.6029  [149.6s]
+cat_aft_logistic                       full 0.6024 | proxy 0.5881  [166.7s]
+lgbm_ipcw_365d                         full 0.5994 | proxy 0.5921  [172.5s]
+lgbm_ipcw_730d                         full 0.5970 | proxy 0.5888  [180.3s]
+lgbm_ipcw_1095d                        full 0.6094 | proxy 0.6004  [185.2s]
+lgbm_ipcw_mean                         full 0.6159 | proxy 0.6062  [185.3s]
+L2Cox single fold: C=0.6097, 13.1s, niter=100
+l2cox_30                               full 0.5968 | proxy 0.5883  [257.6s]
+blend_xgb_cox_aft                      full 0.6264 | proxy 0.6128  [257.7s]
+blend_cox_aft_cat_aft_normal           full 0.6281 | proxy 0.6139  [257.7s]
+blend_cox_aft_lgbm_ipcw_mean           full 0.6257 | proxy 0.6131  [257.8s]
+blend_4_cox_aft_cat_ipcw               full 0.6272 | proxy 0.6141  [257.8s]
+blend_all_6_best                       full 0.6269 | proxy 0.6145  [258.0s]
+                       model  full_c  proxy_c
+blend_cox_aft_cat_aft_normal  0.6281   0.6139
+    blend_4_cox_aft_cat_ipcw  0.6272   0.6141
+            blend_all_6_best  0.6269   0.6145
+           blend_xgb_cox_aft  0.6264   0.6128
+                     xgb_aft  0.6262   0.6152
+blend_cox_aft_lgbm_ipcw_mean  0.6257   0.6131
+         xgb_aft_normal_s0.5  0.6224   0.6074
+                     xgb_cox  0.6215   0.6057
+       xgb_aft_logistic_s1.0  0.6208   0.6095
+         xgb_aft_normal_s1.5  0.6206   0.6110
+        xgb_aft_extreme_s1.0  0.6203   0.6100
+              cat_aft_normal  0.6183   0.6029
+        xgb_aft_extreme_s2.0  0.6177   0.6099
+              lgbm_ipcw_mean  0.6159   0.6062
+             lgbm_ipcw_1095d  0.6094   0.6004
+       xgb_aft_logistic_s2.0  0.6048   0.5935
+            cat_aft_logistic  0.6024   0.5881
+              lgbm_ipcw_365d  0.5994   0.5921
+              lgbm_ipcw_730d  0.5970   0.5888
+                    l2cox_30  0.5968   0.5883
+total time 258.1

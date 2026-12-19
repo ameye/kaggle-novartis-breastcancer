@@ -1,0 +1,5 @@
+n=1146 events=606 proxy_n=818 proxy_events=453
+full_v3                                    xgb_cox  full 0.6149±0.0065 | proxy 0.5973±0.0048
+full_v3                                    xgb_aft  full 0.6205±0.0055 | proxy 0.6097±0.0044
+   [ 211.7s] cols=581
+wrote /opt/data/kaggle-novartis-breastcancer/reports/models/exp_v3_finalists.csv | total time 211.7

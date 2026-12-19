@@ -8,3 +8,7 @@ __pycache__/
 /models/
 submission.csv
 wheels/
+
+catboost_info/
+kaggle_probe/
+kaggle_notebook_v3/

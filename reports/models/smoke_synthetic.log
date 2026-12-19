@@ -1,0 +1,5 @@
+synthetic test dir: /home/hermes/.hermes/cache/scratch/novartis_synth_test_jfci3p26 | n=900 | STUDYTYPE=1: 360 | STUDYTYPE=2: 540
+design: (1146, 577) | test: (900, 577) | cols: 577
+stratum sizes: {1: 360, 2: 540}
+PASS: rows=900, finite, aligned, variance within both strata (sd st1=0.283, st2=0.284) | runtime 48.8s
+submission written to /home/hermes/.hermes/cache/scratch/novartis_synth_test_jfci3p26/submission_synthetic.csv

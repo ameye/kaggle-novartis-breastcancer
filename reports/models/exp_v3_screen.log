@@ -1,0 +1,26 @@
+n=1146 events=606 proxy_n=818 proxy_events=453
+v2_base(qrs dropped)                       xgb_cox  full 0.6181±0.0000 | proxy 0.6018±0.0000
+v2_base(qrs dropped)                       xgb_aft  full 0.6247±0.0000 | proxy 0.6146±0.0000
+   [  42.7s] cols=518
++ordinal                                   xgb_cox  full 0.6189±0.0000 | proxy 0.6009±0.0000
++ordinal                                   xgb_aft  full 0.6247±0.0000 | proxy 0.6144±0.0000
+   [  78.9s] cols=522
++ordinal+clinical                          xgb_cox  full 0.6170±0.0000 | proxy 0.6012±0.0000
++ordinal+clinical                          xgb_aft  full 0.6263±0.0000 | proxy 0.6160±0.0000
+   [ 127.6s] cols=560
++ordinal+physio                            xgb_cox  full 0.6190±0.0000 | proxy 0.5995±0.0000
++ordinal+physio                            xgb_aft  full 0.6253±0.0000 | proxy 0.6153±0.0000
+   [ 173.7s] cols=543
+full_v3                                    xgb_cox  full 0.6215±0.0000 | proxy 0.6057±0.0000
+full_v3                                    xgb_aft  full 0.6262±0.0000 | proxy 0.6152±0.0000
+   [ 227.0s] cols=581
+full_v3_no_schedule                        xgb_cox  full 0.6180±0.0000 | proxy 0.6020±0.0000
+full_v3_no_schedule                        xgb_aft  full 0.6191±0.0000 | proxy 0.6098±0.0000
+   [ 267.1s] cols=530
+full_v3_no_schedule_prune8                 xgb_cox  full 0.6171±0.0000 | proxy 0.5999±0.0000
+full_v3_no_schedule_prune8                 xgb_aft  full 0.6184±0.0000 | proxy 0.6095±0.0000
+   [ 312.8s] cols=464
+full_v3_prune8                             xgb_cox  full 0.6155±0.0000 | proxy 0.5958±0.0000
+full_v3_prune8                             xgb_aft  full 0.6218±0.0000 | proxy 0.6093±0.0000
+   [ 357.6s] cols=515
+wrote /opt/data/kaggle-novartis-breastcancer/reports/models/exp_v3_screen.csv | total time 357.6

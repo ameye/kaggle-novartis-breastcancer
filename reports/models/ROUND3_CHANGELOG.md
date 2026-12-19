@@ -1,0 +1,126 @@
+# Round 3 changelog — implementing the method note
+
+Scope: went through the 9.2 KB method note line by line, implemented what was relevant and sound on
+this dataset (n = 1,146, 606 events, STUDYTYPE = 2 only), rejected what the data did not support,
+and kept the offline Kaggle constraint (no internet, dynamic test size).
+
+Primary evaluation from now on: **5 seeds × 5-fold repeated stratified CV** (folds stratified on
+event × follow-up-time quartile) with **pooled OOF Harrell's C** (mean ± SD across seeds) and the
+**trial-proxy slice** (META == 1 & baseline ECOG ≤ 1 & complete receptor records; n = 818, 453 events)
+with ECG QRS/PR features removed from the design (always missing for STUDYTYPE = 1).
+
+---
+
+## 1. Phase 1 — pipeline fixes (all implemented)
+
+| # | Item | Status / evidence |
+|---|---|---|
+| 1 | `_ecog_features()` sort by `[USUBJID, ECOGDAY]` before first/last/change/worsened | **Fixed** (input file already sorted, so no numerical change, but now deterministic) |
+| 2 | zero-fill prior-therapy count columns **after** train/test column alignment | **Fixed** — the placeholder test set lacked some `PM_*_n`/`PR_*_n` categories, which became `NaN` on reindex; now 0.0 for counts (`PM_*_n`, `PR_*_n`, `PS_*_n`, `*_any*`, uncoded residuals) in train and test |
+| 3 | drop all 24 `QRSINTERV` / `PRINTERV` features permanently | **Done** — dropped in design (`drop_qrs_pr=True`); masking check earlier showed no loss (0.6249 → 0.6271 seed 42), now removed everywhere |
+| 4 | hygiene: clip physiology before aggregation; sentinel mapping; preserve ordinal copies; uncoded-event residuals; (plus) time-weighted AUC features | **Done** — clip QTcF 300–600, RR 300–2000, SBP 60–260, DBP 30–160, HR 30–200; `HISTGRAD 99 → NaN` (11 patients). **Caveat:** ETHNIC 97/98 are legitimate categories (`Unknown`/`Other`) and were kept; STAGE has no 97–99 values. Ordinal copies (`AGEGROUP_ord`, `STAGEINIT_ord`, `STAGEBSL_ord`, `HISTGRAD_ord`) kept next to the one-hots. Uncoded residuals added: `SAE_uncoded_n` (21 patients > 0), `CTC_uncoded_n` (5), `MH_uncoded_n` (1). AUC/trapezoidal means added for weight, SBP, HR, QTcF, ECOG, QLQ-C30 SCORE1/SCORE3 (7 features) |
+| 5 | CV-bagging + early stopping | **Bagging done** — final predictions average models trained on folds × seeds. **Early stopping deliberately NOT used on the scored validation fold** (it biases the OOF C-index upwards); rounds are fixed at the tuned 800 and validated by CV. Early stopping via an inner split was not added (no measurable need: tree count 800 is already in the flat region) |
+| 6 | within-STUDYTYPE blending at inference (stratum size ≥ 20, fallback global) | **Done** — final blend z-scores each model's test prediction inside each STUDYTYPE stratum and averages; 6-row placeholder (3/3) falls back to global z-scores |
+
+---
+
+## 2. Phase 2 — feature blocks: ablations (screen, seed 42, 5 folds; full_v3 = final config)
+
+| Feature configuration | XGB-Cox full / proxy | XGB-AFT full / proxy | Decision |
+|---|---|---|---|
+| v2 base (QRS/PR dropped) | 0.6181 / 0.6018 | 0.6247 / 0.6146 | baseline |
+| + ordinal copies | 0.6189 / 0.6009 | 0.6247 / 0.6144 | keep (no cost) |
+| + clinical block | 0.6170 / 0.6012 | 0.6263 / 0.6160 | keep |
+| + physiological block | 0.6190 / 0.5995 | 0.6253 / 0.6153 | keep |
+| **full_v3 (clinical + physio + ordinal)** | **0.6215 / 0.6057** | **0.6262 / 0.6152** | **chosen** |
+| full_v3 − schedule features (`has_*`, `*_n`, `*_lastday`, `*_since_last`, `n_missing_row`) | 0.6180 / 0.6020 | 0.6191 / 0.6098 | **rejected** — hurts full AND trial-proxy |
+| full_v3 − schedule − prune <8-active cols | 0.6171 / 0.5999 | 0.6184 / 0.6095 | **rejected** |
+| full_v3 − prune <8-active cols | 0.6155 / 0.5958 | 0.6218 / 0.6093 | **rejected** |
+
+- Clinical block: de novo Stage IV flag, diagnosis/surgery→therapy gaps, adjuvant endocrine-resistance flag,
+  fulvestrant/NSAI × prior-therapy interactions, METALOC4 interactions, 3-receptor phenotype tuple.
+- Physiological block: BMI (base/last/change/%change), shock index, pulse pressure, MAP, QTcF delta &
+  hold flags (≥30/≥60 ms), EORTC MID ≥10-point flags, symptom/function ratio, frailty score.
+- Sparse-block Ridge-Cox compression was **not implemented**: the zero-dependency L2 Cox (Phase 3.4) proved
+  too slow for nested use (13 s/fold) and weak (0.597 OOF), and IPCW/LGBM variants below were also weaker.
+- Evidence level caveat: the screen above is 1 seed (seed 42). The chosen finalist was then confirmed with
+  5 seeds × 5 folds; the feature *additions* themselves were not re-run under 5×5 (runtime), so their
+  size (~+0.003) is within seed SD — treated as a small, safe gain rather than a certain one.
+
+---
+
+## 3. Phase 3 — model families (same folds; screen seed 42 unless stated)
+
+| Family | Full OOF C (seed 42) | Notes |
+|---|---|---|
+| XGB-AFT (tuned) | 0.6262 | best single at screen; **0.6205 ± 0.0055** over 5×5 |
+| XGB-Cox (tuned) | 0.6215 | **0.6149 ± 0.0065** over 5×5 |
+| CatBoost `SurvivalAft` interval labels `[t, t]`/`[t, -1]`, Normal | 0.6183 | **0.6231 ± 0.0065** over 5×5 — **kept** |
+| CatBoost `SurvivalAft` Logistic | 0.6024 | rejected |
+| CatBoost `Cox` signed labels | 0.5994 (2-fold) | weaker; not kept |
+| XGB-AFT `aft_loss_distribution` normal s0.5 / s1.5 | 0.6224 / 0.6206 | no gain over tuned base |
+| XGB-AFT logistic s1.0 / s2.0 | 0.6208 / 0.6048 | rejected |
+| XGB-AFT extreme s1.0 / s2.0 | 0.6203 / 0.6177 | rejected |
+| LightGBM IPCW binary @ 1y / 2y / 3y | 0.5994 / 0.5970 / 0.6094 (mean 0.6159) | below boosting survival; not kept |
+| Zero-dependency L2 Cox (Breslow, L-BFGS-B, analytic grad) | 0.5968 (5-fold, l2=30) | implemented in `src/cox_l2.py`; ~13 s/fold → too slow + weak; not kept |
+| PyTorch pairwise-concordance / discrete-time MLP | — | **not implemented**: no local torch to validate (torch 2.11.0+cpu exists on Kaggle image); open item |
+
+CatBoost `SurvivalAft` needs **interval labels** (`[t, t]` events, `[t, -1]` censored) — the naive
+`[t, event]` label gives ~0.50. With the correct encoding it is strong (0.6231 repeated CV) and adds
+real diversity to the blend.
+
+---
+
+## 4. Phase 4 — blending (5 seeds × 5 folds, honest estimates)
+
+| Model / blend | Full OOF C (mean ± SD) | Trial-proxy OOF C (mean ± SD) |
+|---|---|---|
+| **XGB-Cox + XGB-AFT + CatBoost-AFT, z-score equal blend** | **0.6260 ± 0.0052** | **0.6120 ± 0.0036** |
+| same, rank-average equal blend | 0.6254 ± 0.0056 | 0.6109 ± 0.0038 |
+| CatBoost SurvivalAft alone | 0.6231 ± 0.0065 | 0.6091 ± 0.0075 |
+| XGB-AFT alone | 0.6205 ± 0.0055 | 0.6097 ± 0.0044 |
+| XGB-Cox + XGB-AFT z-score | 0.6203 ± 0.0053 | 0.6070 ± 0.0043 |
+| XGB-Cox alone | 0.6149 ± 0.0065 | 0.5973 ± 0.0048 |
+
+- z-score averaging beat rank averaging slightly (0.6260 vs 0.6254) and won on the proxy too → adopted.
+- Weighted blends (AFT-heavy 50–70%) did not beat equal weights → keep equal weights (no weight overfitting).
+- **Within-STUDYTYPE handling:** train is 100% STUDYTYPE = 2, so repeated CV cannot measure between-stratum
+  effects; the final inference applies the z-score blend separately inside each STUDYTYPE stratum.
+- **Trial-proxy slice is consistently 0.012–0.018 below full OOF** (notably for XGB-Cox, 0.597 vs 0.615):
+  a caution for STUDYTYPE = 1 generalisation that train-only CV cannot resolve. `STUDYTYPE = 1` labels are
+  not available, so the proxy (META=1, ECOG≤1, complete receptors) remains a crude surrogate.
+
+Single-seed numbers (round 2, e.g. 0.6249) should be read with ±0.005–0.01 spread; the 5×5 repeated-CV
+numbers above are the ones to trust. Full result files: `exp_v3_screen.csv`, `exp_v3_finalists.csv`,
+`exp_v3_models.csv`, `exp_v3_blend.csv`, `exp_v3_oof_seeds.npz`, `exp_v3_oof_rank_corr.csv`.
+
+---
+
+## 5. End-to-end synthetic smoke test (Phase 4.4)
+
+`src/smoke_synthetic_test.py`: 900 synthetic test patients drawn from train, 40% STUDYTYPE = 1 /
+60% STUDYTYPE = 2, ECG QRS/PR set to NaN and the 60 train-zero columns activated for STUDYTYPE = 1,
+`sample_submission.csv` regenerated. Result: **PASS** — 900 rows, exact alignment, all finite,
+non-degenerate variance inside both strata (sd 0.283 vs 0.284), runtime 48.8 s on this 3-core box.
+The 6-row placeholder path is covered by the notebook smoke test.
+
+---
+
+## 6. Notebook / kernel regeneration (Phase 4.3)
+
+- New notebook: `notebooks/novartis_breastcancer_v3.ipynb` (generator `src/make_notebook_v3.py`):
+  keeps the v2 EDA sections, adds the updated feature builder + v3 blocks, QRS/PR drop, ordinal copies,
+  receptor phenotype, CatBoost SurvivalAft (auto-detected; present on Kaggle image v1.2.10), z-score blend,
+  bagged final predictions (2 seeds × 5 folds XGB, 1 seed × 5 folds CatBoost), within-STUDYTYPE z-score
+  blending, updated importance audit and notes.
+- `src/make_kernel.py` now builds the script kernel from the v3 notebook's code cells, keeping the two
+  artefacts in sync.
+- Earlier v2 notebook is kept for history (`notebooks/novartis_breastcancer_xgb_blend.ipynb`).
+
+## 7. Files added/changed
+
+- fixed: `src/build_features.py` (ECOG sort, clipping, sentinels, zero-fill after alignment, AUC,
+  uncoded residuals)
+- new: `src/design_v3.py`, `src/cox_l2.py`, `src/exp_v3.py`, `src/exp_v3_models.py`, `src/exp_v3_blend.py`,
+  `src/exp_v3_cat.py`, `src/smoke_synthetic_test.py`, `src/make_notebook_v3.py`,
+  `notebooks/novartis_breastcancer_v3.ipynb`, result CSVs/logs under `reports/models/`

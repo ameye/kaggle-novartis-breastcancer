@@ -32,6 +32,14 @@ each STUDYTYPE stratum and averaged 50/50. Higher `prediction` = higher progress
 - `kaggle_kernel/novartis_blend.py`, `kaggle_kernel/kernel-metadata.json` — submitted kernel
 - `src/exp_v2.py`, `src/exp_catboost.py` — round-2 experiments: v2 features, XGB grid search, shift-stress
   masking, importance audit, CatBoost test
+- `src/design_v3.py` — v3 design: hygiene, clinical/physiological blocks, QRS/PR drop, ordinal copies
+- `src/cox_l2.py` — zero-dependency L2 Cox (Breslow, analytic gradient; benchmarked, not adopted: slow/weak)
+- `src/exp_v3.py`, `src/exp_v3_models.py`, `src/exp_v3_blend.py`, `src/exp_v3_cat.py` — round-3 repeated-CV
+  harness (5 seeds × 5 folds + trial-proxy slice), feature ablations, model-family screen, blend comparison
+- `src/smoke_synthetic_test.py` — end-to-end 900-row synthetic hidden-test smoke test (40/60 STUDYTYPE)
+- `notebooks/novartis_breastcancer_v3.ipynb` — **current upload-ready notebook** (EDA + v3 features + tuned
+  XGB-Cox/XGB-AFT + CatBoost SurvivalAft + bagged predictions + within-STUDYTYPE z-score blend)
+- `reports/models/ROUND3_CHANGELOG.md` — what was implemented/rejected from the method note, with numbers
 - `src/make_notebook.py` — builds the uploadable .ipynb from the project sources
 - `notebooks/novartis_breastcancer_xgb_blend.ipynb` — **upload-ready notebook** (self-contained: EDA
   section, feature builder + v2 features, 5-fold CV check, shift-mask check, tuned XGB-Cox + XGB-AFT blend,
@@ -91,3 +99,29 @@ env -u PYTHONPATH /opt/data/venv-kaggle/bin/python src/model_report.py
 env -u PYTHONPATH /opt/data/venv-kaggle/bin/python src/predict.py
 env -u PYTHONPATH /opt/data/venv-kaggle/bin/python src/make_kernel.py
 ```
+
+
+## Round 3 — repeated-CV results (5 seeds × 5 folds; pooled OOF Harrell C)
+
+Trial-proxy slice = META==1 & baseline ECOG≤1 & complete receptor records (n=818, 453 events), QRS/PR dropped.
+
+| model / blend | full OOF C (mean ± SD) | trial-proxy OOF C (mean ± SD) |
+|---|---|---|
+| **XGB-Cox + XGB-AFT + CatBoost-AFT, z-score blend** | **0.6260 ± 0.0052** | **0.6120 ± 0.0036** |
+| same, rank-average blend | 0.6254 ± 0.0056 | 0.6109 ± 0.0038 |
+| CatBoost SurvivalAft (interval labels) | 0.6231 ± 0.0065 | 0.6091 ± 0.0075 |
+| XGB-AFT | 0.6205 ± 0.0055 | 0.6097 ± 0.0044 |
+| XGB-Cox + XGB-AFT | 0.6203 ± 0.0053 | 0.6070 ± 0.0043 |
+| XGB-Cox | 0.6149 ± 0.0065 | 0.5973 ± 0.0048 |
+
+Fixed in round 3: ECOG sort before aggregation; prior-therapy count zero-fill after train/test alignment;
+24 ECG QRS/PR features dropped permanently; physiological winsorisation; HISTGRAD 99→NaN; ordinal copies;
+uncoded-event residuals; time-weighted AUC features; CatBoost SurvivalAft with proper interval labels;
+bagged predictions; within-STUDYTYPE z-score blending.
+
+Rejected on evidence: dropping visit-schedule features (hurts full and proxy), pruning <8-active columns
+(hurts), AFT distribution variants, LightGBM IPCW binary models, L2 Cox (slow, 0.597), CatBoost Cox (0.60).
+Not implemented: PyTorch pairwise/discrete-time MLP (no local torch to validate; torch 2.11.0+cpu exists on
+Kaggle). Early stopping on the scored validation fold deliberately not used (biased OOF); fixed 800 rounds.
+
+Full details and numbers: `reports/models/ROUND3_CHANGELOG.md`.
