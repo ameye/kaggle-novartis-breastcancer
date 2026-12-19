@@ -1,0 +1,15 @@
+{
+  "id": "sanyaoluameye/novartis-notebook-v4",
+  "title": "Novartis Notebook V4",
+  "code_file": "novartis_breastcancer_v4.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": ["sanyaoluameye/sksurv-028-sklearn-191-cp313"],
+  "competition_sources": ["novartis-breastcancer"],
+  "kernel_sources": [],
+  "model_sources": []
+}

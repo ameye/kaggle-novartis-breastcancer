@@ -75,7 +75,7 @@ design_src = re.sub(r"ROOT = Path\(__file__\)\.resolve\(\)\.parent\.parent\n", "
 design_src = re.sub(r"sys\.path\.insert\(0, str\(ROOT / \"src\"\)\)\n", "", design_src)
 design_src = design_src.replace("from build_features import build_datasets  # noqa: E402\n", "")
 
-cells = list(kept)
+cells = [kept[0]]
 
 cells.append(md("""## 0.1 · Offline install of scikit-survival (RSF + Coxnet)
 
@@ -84,8 +84,8 @@ official PyPI wheels (sksurv 0.28, sklearn 1.9.1, narwhals) are published as a p
 (`sanyaoluameye/sksurv-028-sklearn-191-cp313`) so the notebook can install them with Internet off.
 Locally they are already installed, so this cell is a no-op.
 """))
-cells.append(code("""import sys as _sys, subprocess as _sp
-_wh = sorted(_glob.glob("/kaggle/input/**/*.whl", recursive=True))
+cells.append(code("""import sys as _sys, subprocess as _sp, glob as _g
+_wh = sorted(_g.glob("/kaggle/input/**/*.whl", recursive=True))
 if _wh:
     _sp.run([_sys.executable, "-m", "pip", "install", "-q", "--no-index", "--no-deps", *_wh], check=True)
     print("installed", len(_wh), "wheels")
@@ -95,10 +95,13 @@ try:
     from sksurv.util import Surv
     from sklearn.impute import SimpleImputer
     HAVE_SKSURV = True
-except Exception:
+except Exception as _e:
     HAVE_SKSURV = False
+    print("scikit-survival import failed:", repr(_e))
 print("scikit-survival available:", HAVE_SKSURV)
 """))
+
+cells += kept[1:]
 
 cells.append(md("""## 3 · Feature engineering
 

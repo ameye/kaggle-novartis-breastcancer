@@ -1,3 +1,20 @@
+import sys as _sys, subprocess as _sp, glob as _g
+_wh = sorted(_g.glob("/kaggle/input/**/*.whl", recursive=True))
+if _wh:
+    _sp.run([_sys.executable, "-m", "pip", "install", "-q", "--no-index", "--no-deps", *_wh], check=True)
+    print("installed", len(_wh), "wheels")
+try:
+    from sksurv.ensemble import RandomSurvivalForest
+    from sksurv.linear_model import CoxnetSurvivalAnalysis
+    from sksurv.util import Surv
+    from sklearn.impute import SimpleImputer
+    HAVE_SKSURV = True
+except Exception as _e:
+    HAVE_SKSURV = False
+    print("scikit-survival import failed:", repr(_e))
+print("scikit-survival available:", HAVE_SKSURV)
+
+
 import glob
 import warnings
 from pathlib import Path
@@ -222,22 +239,6 @@ uni = pd.DataFrame(rows).sort_values("univariate C", ascending=False).reset_inde
 print(f"{len(uni)} features tested | median univariate C = {uni['univariate C'].median():.3f} "
       f"| features > 0.55: {(uni['univariate C'] > 0.55).sum()} | > 0.60: {(uni['univariate C'] > 0.60).sum()}")
 display(uni.head(15))
-
-
-import sys as _sys, subprocess as _sp
-_wh = sorted(_glob.glob("/kaggle/input/**/*.whl", recursive=True))
-if _wh:
-    _sp.run([_sys.executable, "-m", "pip", "install", "-q", "--no-index", "--no-deps", *_wh], check=True)
-    print("installed", len(_wh), "wheels")
-try:
-    from sksurv.ensemble import RandomSurvivalForest
-    from sksurv.linear_model import CoxnetSurvivalAnalysis
-    from sksurv.util import Surv
-    from sklearn.impute import SimpleImputer
-    HAVE_SKSURV = True
-except Exception:
-    HAVE_SKSURV = False
-print("scikit-survival available:", HAVE_SKSURV)
 
 
 """Patient-level feature engineering for the Novartis breast-cancer competition.

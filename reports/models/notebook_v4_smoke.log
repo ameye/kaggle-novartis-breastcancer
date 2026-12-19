@@ -48,8 +48,38 @@ Prior systemic therapy recorded: 54.3% of patients
 12    MHSOC_5         0.523   lower=risk   918       19.9
 13  SAEHLG_14         0.522   lower=risk   157       86.3
 14    CMCOUNT         0.522  higher=risk  1146        0.0
-Traceback (most recent call last):
-  File "/opt/data/kaggle-novartis-breastcancer/notebooks/_smoke_test_v3.py", line 228, in <module>
-    _wh = sorted(_glob.glob("/kaggle/input/**/*.whl", recursive=True))
-                 ^^^^^
-NameError: name '_glob' is not defined. Did you mean: 'glob'?
+scikit-survival available: True
+design columns: 581 | train: (1146, 581) | test: (6, 581)
+dropped constant: 71 | dropped QRS/PR: 24
+test STUDYTYPE counts: {1: 3, 2: 3}
+catboost available: True
+model helpers ready
+fold 0 done
+fold 1 done
+fold 2 done
+fold 3 done
+fold 4 done
+xgb_cox  OOF C = 0.6215
+xgb_aft  OOF C = 0.6262
+cat_aft  OOF C = 0.6183
+rsf      OOF C = 0.6215
+coxnet   OOF C = 0.5931
+equal rank blend of 5 models: OOF C = 0.6327 (best in 5-seed CV)
+wrote submission.csv: (6, 2) | models: ['xgb_cox', 'xgb_aft', 'cat_aft', 'rsf', 'coxnet']
+         USUBJID  prediction
+4795cdeb28d919b0    0.900000
+5cb6a749c9ebbc49    0.933333
+615ce78eb40c918b    0.566667
+6ce13da84ac72202    0.333333
+97cdfc22aa0886ca    0.233333
+be3f914c85201df6    0.533333
+                       gain %
+vitals                   21.6
+QoL                      18.7
+ECG                      15.1
+prior therapy            13.3
+baseline                 10.5
+safety/history counts    10.4
+interactions              5.8
+ECOG                      4.4
+schedule                  0.2

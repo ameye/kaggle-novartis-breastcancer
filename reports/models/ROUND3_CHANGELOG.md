@@ -153,5 +153,6 @@ The 6-row placeholder path is covered by the notebook smoke test.
 - **Rejected in round 4:** GBSA (0.6208; highly correlated with XGBoost, no blend gain — +gbsa150 gave
   0.6285 < +rsf 0.6308 at seed 42), L2 Cox (slow/weak), LightGBM IPCW.
 - Notebook v4 (`notebooks/novartis_breastcancer_v4.ipynb`, generator `src/make_notebook_v3.py`, 35 cells):
-  offline-install cell + RSF/Coxnet models + 5-model within-STUDYTYPE rank blend. Kernel:
-  `sanyaoluameye/novartis-notebook-v4` (to be pushed).
+  offline-install cell + RSF/Coxnet models + 5-model within-STUDYTYPE rank blend. Kernel `sanyaoluameye/novartis-notebook-v4` v2 (install-before-import fixed) ran COMPLETE on Kaggle —
+  5-model seed-42 blend 0.6322 — and scored **public LB 0.69** (unchanged from v3: the +0.0035 CV gain is
+  within public-LB noise; the private LB will decide). Submission ref below.
