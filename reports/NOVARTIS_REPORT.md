@@ -124,6 +124,7 @@ event × follow-up quartile, pooled OOF Harrell's C.
 | single_prior                  |       0.5735 |      0.5742 |    0.0233 | PM_first_start_day, no-prior=lowest risk |
 
 - 5-model rank blend (Coxnet + RSF + GBSA + XGB-Cox + XGB-AFT): **0.6221**; GBSA alone 0.6213.
+- Round 2 (v2 features + tuned XGB): Cox 0.6226, AFT 0.6224, blend **0.6249**; shift-masked blend 0.6271.
 - Kaggle submission kernel (offline image lacks scikit-survival): XGB-Cox + XGB-AFT rank blend, local CV 0.6150.
   Kernel `sanyaoluameye/novartis-breast-cancer-eda-survival-blend`, submission ref 60080487 → **public LB 0.670**
   (top of public LB ≈ 0.71 at the time).

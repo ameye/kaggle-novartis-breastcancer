@@ -168,13 +168,13 @@ generated 18–19 Dec 2026 · data version: competition download of 15 Dec 2026<
   <div class="card"><div class="k">{S['time_max']:.0f} d</div><div class="l">max follow-up</div></div>
   <div class="card"><div class="k">291 → 558</div><div class="l">baseline → engineered features</div></div>
   {"<div class='card'><div class='k'>0.6221</div><div class='l'>best CV C-index (5-model blend)</div></div>" if res is not None else ""}
-  <div class="card"><div class="k">0.670</div><div class="l">Kaggle public LB (XGB blend)</div></div>
+  <div class="card"><div class="k">0.680</div><div class="l">Kaggle public LB (round 2)</div></div>
 </div>
 
 <div class="callout"><b>Contents.</b> Sections 1–8: exploratory data analysis (data audit, outcome structure, baseline
 characteristics, missingness, longitudinal tables, prior therapy, early-window indicators, univariate signal).
 Section 9: implications drawn from the EDA. Section 10: survival modelling — CV benchmark, ensemble,
-and the Kaggle submission (public LB 0.670). Section 11: deliverables.</div>
+and the Kaggle submission (public LB 0.680). Section 11: deliverables.</div>
 
 <h2>1 · Data inventory and integrity</h2>
 <p>The download is small: <b>1.16 MB</b> of CSV. <code>train.csv</code> holds one row per patient (1,146 × 295 columns:
@@ -346,26 +346,54 @@ All imputation/scaling is fit inside each fold.</p>
 {"" if res is None else figm("cv_comparison.png", "Figure 11 — 5-fold out-of-fold Harrell C-index for each survival model (bars) with fold SD (error bars).")}
 <p><b>Reading.</b> The single strongest hand-built feature already gives 0.5735; every multivariate model beats
 it, confirming that the signal is spread across many weak features. GBSA is the best single model (0.6213) and
-the 5-model rank blend reaches <b>0.6221</b> — a gain that sits inside fold noise (SD ≈ 0.03) but is preferred for
+the 5-model rank blend reaches 0.6221 — a gain that sits inside fold noise (SD ≈ 0.03) but is preferred for
 robustness. Fold 4 is consistently the weakest (0.58–0.60), pointing at a harder long-follow-up subpopulation.</p>
+<h3>Round 2 — v2 features, tuned hyper-parameters, shift stress</h3>
+<p>Fourteen clinically motivated extra features (number of metastatic sites, receptor-status count/missing
+flags, ≥5%/≥10% weight-loss flags, QTcF &gt;480/500 ms flags, prior-therapy recency ≤365/730 d, prior-therapy
+span, log prior-therapy start, baseline ECOG ≥1, row-level missingness count) and a small grid over
+XGBoost hyper-parameters (depth 2–4, eta 0.02–0.05, colsample 0.2–0.6, subsample 0.7–0.9,
+min_child_weight 5–20, l2 1–10) were evaluated on the <b>same folds</b>.</p>
+<div class="scroll"><table class="tbl">
+<tr><th>Variant</th><th>CV C-index</th></tr>
+<tr><td>XGB-Cox, v1 features, baseline params</td><td>0.6128</td></tr>
+<tr><td>XGB-Cox, v2 features, baseline params</td><td>0.6183</td></tr>
+<tr><td>XGB-AFT, v1 features, baseline params</td><td>0.6122</td></tr>
+<tr><td>XGB-AFT, v2 features, baseline params</td><td>0.6142</td></tr>
+<tr><td>XGB-Cox, v2 + tuned (eta .02, depth 3, colsample .2, subsample .9, mcw 5, l2 1, 800 rounds)</td><td>0.6226</td></tr>
+<tr><td>XGB-AFT, v2 + tuned (eta .02, depth 2, colsample .2, subsample .7, mcw 15, l2 10, 800 rounds)</td><td>0.6224</td></tr>
+<tr><td><b>Rank blend of the two tuned models</b></td><td><b>0.6249</b></td></tr>
+<tr><td>Shift stress: mask all 24 ECG QRS/PR-derived features to NaN — blend</td><td>0.6271</td></tr>
+</table></div>
+<p><b>Round-2 reading.</b> Extra features add ≈0.005; stronger regularisation adds twice that (best
+single-model scores go 0.613/0.612 → 0.6226/0.6224, blend 0.6150 → 0.6249). Masking all ECG QRS/PR features
+— the ones always missing in the <code>STUDYTYPE = 1</code> trial stratum — changes nothing (0.6271), confirming
+the ranking does not depend on them. Gain-importance on the full-train Cox model is spread very thinly across
+hundreds of features (top feature ≈0.8% of total gain; by block: ECG 24.5%, vitals 19.2%, QoL 19.1%,
+prior therapy 13.2%, safety/history counts 10.5%, baseline 10.0%, ECOG 3.5%) — the quantitative counterpart of
+the weak univariate EDA signal. CatBoost <code>SurvivalAft</code> was also tried and scored 0.50 out-of-fold,
+so it was dropped.</p>
 <h3>Kaggle submission</h3>
-<p>The offline Kaggle CPU image has no scikit-survival and code-competition kernels cannot use the internet, so
-the submitted kernel uses the two XGBoost models only (rank blend; local CV 0.6150). Kernel:
-<code>sanyaoluameye/novartis-breast-cancer-eda-survival-blend</code> (source in
-<code>kaggle_kernel/novartis_blend.py</code>). Submission ref 60080487 scored a <b>public leaderboard 0.670</b>;
-the top of the public LB was ≈ 0.71 at the time. The public LB is 35% of the hidden test, so this is a noisy but
-encouraging first signal — the hidden STUDYTYPE = 1 stratum and its feature availability evidently score better
-than the training-stratum CV.</p>
+<p>The EDA + round-2 modelling notebook <code>notebooks/novartis_breastcancer_xgb_blend.ipynb</code>
+(kernel <code>sanyaoluameye/novartis-notebook-xgb-blend</code>, v2) contains the exploratory analysis, the
+feature builder, the 5-fold CV check, the shift-mask check, the tuned XGB-Cox/AFT blend and a feature-importance
+audit, and writes <code>submission.csv</code>. The earlier script kernel
+(<code>sanyaoluameye/novartis-breast-cancer-eda-survival-blend</code>) uses the round-1 models and scored a
+public LB of 0.670 (ref 60080487). The round-2 notebook submission (ref 60102525) scored a
+<b>public leaderboard 0.680</b>; the top of the public LB was ≈ 0.71 at the time. The public LB is 35% of the
+hidden test, so this is a noisy but encouraging signal — the hidden STUDYTYPE = 1 stratum and its feature
+availability evidently score better than the training-stratum CV.</p>
 <h3>Next steps</h3>
 <ol>
-<li>Bring the 5-model blend onto Kaggle (wheel dataset for scikit-survival, or re-implement GBSA/RSF with
-available libraries such as CatBoost Cox/SurvivalAft) — expected CV 0.615 → 0.622.</li>
-<li>Tune GBSA/XGB hyper-parameters with inner-fold early stopping (likely +0.005–0.010).</li>
-<li>Feature work on the dominant axis: prior-therapy timing/count × METALOC4/receptor status; CMATC top-class
-summaries; SAE/CTC counts.</li>
-<li>Audit feature importances for STUDYTYPE = 1 robustness (train-constant columns already dropped; ECG QRS/PR
-always missing in STUDYTYPE = 1).</li>
-<li>Public notebook write-up of the EDA + CV design as the reproducibility artefact.</li>
+<li>Bring the 5-model blend (Coxnet + RSF + GBSA) onto Kaggle (wheel dataset for scikit-survival, or
+re-implement with available libraries) — local CV 0.6221 before round-2 tuning.</li>
+<li>Re-tune GBSA/Coxnet with the v2 features and stronger regularisation; repeated-CV (multiple seeds) for
+stable model selection.</li>
+<li>Feature work on the dominant axis: prior-therapy timing/count × METALOC4/receptor status interactions;
+CMATC top-class summaries; SAE/CTC counts.</li>
+<li>Audit feature importances for STUDYTYPE = 1 robustness (done: train-constant columns dropped, QRS/PR
+masking neutral).</li>
+<li>Public notebook write-up of the EDA + CV design as the reproducibility artefact (done in the notebook).</li>
 </ol>
 
 <h2>11 · Deliverables generated by this analysis</h2>
@@ -440,6 +468,7 @@ event × follow-up quartile, pooled OOF Harrell's C.
 {res_md}
 
 - 5-model rank blend (Coxnet + RSF + GBSA + XGB-Cox + XGB-AFT): **0.6221**; GBSA alone 0.6213.
+- Round 2 (v2 features + tuned XGB): Cox 0.6226, AFT 0.6224, blend **0.6249**; shift-masked blend 0.6271.
 - Kaggle submission kernel (offline image lacks scikit-survival): XGB-Cox + XGB-AFT rank blend, local CV 0.6150.
   Kernel `sanyaoluameye/novartis-breast-cancer-eda-survival-blend`, submission ref 60080487 → **public LB 0.670**
   (top of public LB ≈ 0.71 at the time).

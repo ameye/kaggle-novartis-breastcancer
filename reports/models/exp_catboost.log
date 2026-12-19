@@ -1,0 +1,37 @@
+top 25 features by gain share:
+METALOC4                   0.0077
+PM_first_start_day         0.0076
+ECG_QTINTERCAT_lastday     0.0074
+PM_since_last_end          0.0073
+HISTGRAD_2.0               0.0067
+PR_loc_4_n                 0.0066
+QS1_SCORE3_std             0.0061
+ECOG_change                0.0061
+PM_drug_2_n                0.0057
+PM_recent_730              0.0055
+PM_last_end_day            0.0054
+VS_weight_loss_10pct       0.0054
+CMATC_57                   0.0054
+ECG_RRINTERV_lastday       0.0054
+ECG_RRINTERV_since_last    0.0052
+CMATC_23                   0.0051
+ECOG_mean                  0.0049
+PM_early_log               0.0049
+PR_last_end_day            0.0049
+AGEGROUP_4                 0.0048
+PM_recent_365              0.0048
+VS_DIABP_since_last        0.0048
+ECG_PRINTERV_lastday       0.0048
+ECOG_any_ge1               0.0047
+PM_reas_nonprog_n          0.0047
+
+importance by block:
+ECG                      0.245
+vitals                   0.192
+QoL                      0.191
+prior therapy            0.132
+safety/history counts    0.105
+baseline                 0.100
+ECOG                     0.035
+catboost fold0 orientation: raw C 0.4661 neg C 0.5339 -> sign -1.0
+CatBoost SurvivalAft OOF C=0.5034  (29.0s)

@@ -30,9 +30,12 @@ each STUDYTYPE stratum and averaged 50/50. Higher `prediction` = higher progress
 - `src/predict.py` — trains the CV-best 5-model blend on all train, writes `submission.csv`
 - `src/make_kernel.py` — generates the Kaggle Code Competition script + metadata
 - `kaggle_kernel/novartis_blend.py`, `kaggle_kernel/kernel-metadata.json` — submitted kernel
+- `src/exp_v2.py`, `src/exp_catboost.py` — round-2 experiments: v2 features, XGB grid search, shift-stress
+  masking, importance audit, CatBoost test
 - `src/make_notebook.py` — builds the uploadable .ipynb from the project sources
-- `notebooks/novartis_breastcancer_xgb_blend.ipynb` — **upload-ready notebook** (self-contained: feature
-  builder, 5-fold CV check, final XGB-Cox + XGB-AFT fit, `submission.csv`). Verified on Kaggle:
+- `notebooks/novartis_breastcancer_xgb_blend.ipynb` — **upload-ready notebook** (self-contained: EDA
+  section, feature builder + v2 features, 5-fold CV check, shift-mask check, tuned XGB-Cox + XGB-AFT blend,
+  importance audit, `submission.csv`). Verified on Kaggle:
   https://www.kaggle.com/code/sanyaoluameye/novartis-notebook-xgb-blend
 - `scripts/download_data.sh` — fetch + unpack competition data (kaggle CLI OAuth)
 - `reports/NOVARTIS_REPORT.html` / `.pdf` — merged EDA + modelling report (open the HTML; PDF for download)
@@ -51,23 +54,28 @@ each STUDYTYPE stratum and averaged 50/50. Higher `prediction` = higher progress
   systemic therapy), then METALOC4 0.567, AGEGROUP 0.554.
 - Early-window ECOG worsening (8.5% of patients) is high-yield: 68% progress vs 51%.
 
-## Modelling results (round 1, 5-fold CV, pooled OOF Harrell C)
+## Modelling results (5-fold CV, pooled OOF Harrell C, same folds)
 
-| model | CV C-index |
+Round 2 (v2 features + tuned XGB, submitted notebook):
+
+| variant | CV C-index |
 |---|---|
-| blend (Coxnet+RSF+GBSA+XGB-Cox+XGB-AFT) | 0.6221 |
-| GBSA | 0.6213 |
-| XGB-Cox | 0.6128 |
-| XGB-AFT | 0.6122 |
-| RSF | 0.6081 |
-| Coxnet (l1 0.5) | 0.5994 |
-| single prior-therapy timing | 0.5735 |
+| **rank blend (tuned XGB-Cox + tuned XGB-AFT, v2 features)** | **0.6249** |
+| shift-masked blend (24 QRS/PR features set to NaN) | 0.6271 |
+| XGB-Cox, v2 + tuned | 0.6226 |
+| XGB-AFT, v2 + tuned | 0.6224 |
+| XGB-Cox, v2 features, round-1 params | 0.6183 |
+| XGB-AFT, v2 features, round-1 params | 0.6142 |
+
+Round 1 (all models; 5-model blend): blend 0.6221 · GBSA 0.6213 · XGB-Cox 0.6128 · XGB-AFT 0.6122 ·
+RSF 0.6081 · Coxnet 0.5994 · single prior-therapy timing 0.5735. CatBoost SurvivalAft: 0.50 (dropped).
 
 Full detail: `reports/models/MODEL_REPORT.md`.
 
-**Kaggle submission** (kernel, XGB-Cox + XGB-AFT rank blend): public LB **0.670**
-(submission ref 60080487, 18 Dec 2026; top of public LB ≈ 0.71 then).
-Kernel: https://www.kaggle.com/code/sanyaoluameye/novartis-breast-cancer-eda-survival-blend
+**Kaggle submissions**: notebook with EDA + round-2 tuned blend — public LB **0.680** (ref 60102525,
+19 Dec 2026): https://www.kaggle.com/code/sanyaoluameye/novartis-notebook-xgb-blend . Earlier script
+kernel (round-1 models) — public LB 0.670 (ref 60080487):
+https://www.kaggle.com/code/sanyaoluameye/novartis-breast-cancer-eda-survival-blend . Top of public LB ≈ 0.71.
 
 ## Environment
 

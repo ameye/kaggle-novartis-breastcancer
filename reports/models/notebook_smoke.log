@@ -1,0 +1,78 @@
+numpy 2.5.5 | pandas 2.3.3 | xgboost 3.4.1
+Data root: data
+train: (1146, 295) | test: (6, 293)
+STUDYTYPE train: {2: 1146} | test: {1: 3, 2: 3}
+events: 606 (52.9%)
+helpers ready
+patients: 1,146 | events: 606 (52.9%) | censored: 540
+PROGRESSDAY: min 100 | p10 183 | p25 360 | median 772 | p75 1446 | p90 1868 | max 2515
+Kaplan-Meier median PFS: 1108 days | 1-year PFS 82.0% | 2-year PFS 63.3%
+missing cells in train.csv: 32.8%
+ALL features stop at Day 99; target minimum PROGRESSDAY = 100.0 (Day-99 landmark)
+                   n_cols  mean_missing_%  % patients any missing
+baseline clinical     9.0             1.7                    11.3
+METALOC (6)           6.0             0.0                     0.0
+RECSTATUS (3)         3.0             9.3                    12.6
+THERAPY (5)           5.0             0.0                     0.0
+AEACNRIB              1.0            54.2                    54.2
+SAE counts           57.0            84.8                    86.3
+CTC counts           43.0            66.1                    67.6
+MH counts            97.0            19.7                    19.9
+CM counts            70.0             0.0                     0.0
+all-zero train columns: 60 | active in the public test placeholder: 4 ['SAEHLG_10', 'CMATC_2', 'CMATC_3', 'THERAPY5']
+      table  patients  % of 1,146  rows  rows/patient  max day
+0        VS      1120        97.7  4632          4.14     99.0
+1      ECOG      1041        90.8  4311          4.14     99.0
+2       ECG       930        81.2  2324          2.50     99.0
+3       QS1       889        77.6  1336          1.50     99.0
+4       QS2       887        77.4  1335          1.51     99.0
+5  PriorMED       622        54.3  1180          1.90    -20.0
+6  PriorRAD       600        52.4   738          1.23      8.0
+7  PriorSUR       725        63.3   909          1.25     -5.0
+METALOC4=1 progression rate: 68.9% vs 49.0% (METALOC4=0)
+Prior systemic therapy recorded: 54.3% of patients
+231 features tested | median univariate C = 0.504 | features > 0.55: 2 | > 0.60: 0
+      feature  univariate C    direction     n  missing_%
+0    METALOC4         0.567  higher=risk  1146        0.0
+1    AGEGROUP         0.554   lower=risk  1146        0.0
+2    HISTGRAD         0.535  higher=risk  1060        7.5
+3   SAESOC_16         0.533  higher=risk   157       86.3
+4    CMATC_37         0.531  higher=risk  1146        0.0
+5    SAESOC_7         0.530   lower=risk   157       86.3
+6    CMATC_57         0.529  higher=risk  1146        0.0
+7   SAEHLG_34         0.526  higher=risk   157       86.3
+8    THERAPY2         0.526   lower=risk  1146        0.0
+9    CMATC_59         0.525  higher=risk  1146        0.0
+10  CTCHLG_11         0.525   lower=risk   371       67.6
+11   MHHLG_10         0.524   lower=risk   918       19.9
+12    MHSOC_5         0.523   lower=risk   918       19.9
+13  SAEHLG_14         0.522   lower=risk   157       86.3
+14    CMCOUNT         0.522  higher=risk  1146        0.0
+engineered features: 558 | dropped train-constant: 71 | design columns: 533
+train: (1146, 533) | test: (6, 533)
+model helpers ready
+fold 0: n=230 | cox=0.6106 | aft=0.6204 | blend=0.6164
+fold 1: n=229 | cox=0.6221 | aft=0.6130 | blend=0.6189
+fold 2: n=229 | cox=0.6724 | aft=0.6649 | blend=0.6715
+fold 3: n=229 | cox=0.5906 | aft=0.6144 | blend=0.6038
+fold 4: n=229 | cox=0.6202 | aft=0.6046 | blend=0.6123
+
+POOLED OOF Harrell C — XGB-Cox 0.6226 | XGB-AFT 0.6224 | rank blend 0.6249 (fold SD 0.0240)
+masked 24 QRS/PR features -> blend OOF C = 0.6271
+wrote submission.csv: (6, 2)
+         USUBJID  prediction
+4795cdeb28d919b0    0.916667
+5cb6a749c9ebbc49    0.916667
+615ce78eb40c918b    0.583333
+6ce13da84ac72202    0.333333
+97cdfc22aa0886ca    0.333333
+be3f914c85201df6    0.416667
+                       gain %
+ECG                      24.5
+vitals                   19.2
+QoL                      19.1
+prior therapy            13.2
+safety/history counts    10.5
+baseline                 10.0
+ECOG                      3.5
+top 10 features: ['METALOC4', 'PM_first_start_day', 'ECG_QTINTERCAT_lastday', 'PM_since_last_end', 'HISTGRAD_2.0', 'PR_loc_4_n', 'QS1_SCORE3_std', 'ECOG_change', 'PM_drug_2_n', 'PM_recent_730']

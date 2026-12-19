@@ -1,0 +1,57 @@
+base design (1146, 519), v2 design (1146, 533)
+[  25.7s] A base: xgb_cox baseline params                  C=0.6128 {}
+[  25.7s] A base: xgb_aft baseline params                  C=0.6122 {}
+[  49.8s] A v2 features: xgb_cox baseline params           C=0.6183 {}
+[  49.8s] A v2 features: xgb_aft baseline params           C=0.6142 {}
+[  65.2s] B cox grid#0 eta=0.03,max_depth=3,colsample_bytree=0.4,min_child_weight=10,subsample=0.8,reg_lambda=2.0 C=0.6183 {'eta': 0.03, 'max_depth': 3, 'colsample_bytree': 0.4, 'min_child_weight': 10, 'subsample': 0.8, 'reg_lambda': 2.0, 'rounds': 400}
+[  77.1s] B aft grid#0 eta=0.03,max_depth=3,colsample_bytree=0.4,min_child_weight=10,subsample=0.8,reg_lambda=2.0 C=0.6142 {'eta': 0.03, 'max_depth': 3, 'colsample_bytree': 0.4, 'min_child_weight': 10, 'subsample': 0.8, 'reg_lambda': 2.0, 'rounds': 400}
+[  95.3s] B cox grid#1 eta=0.02,max_depth=3,colsample_bytree=0.4,min_child_weight=10,subsample=0.8,reg_lambda=2.0 C=0.6167 {'eta': 0.02, 'max_depth': 3, 'colsample_bytree': 0.4, 'min_child_weight': 10, 'subsample': 0.8, 'reg_lambda': 2.0, 'rounds': 600}
+[ 113.8s] B aft grid#1 eta=0.02,max_depth=3,colsample_bytree=0.4,min_child_weight=10,subsample=0.8,reg_lambda=2.0 C=0.6153 {'eta': 0.02, 'max_depth': 3, 'colsample_bytree': 0.4, 'min_child_weight': 10, 'subsample': 0.8, 'reg_lambda': 2.0, 'rounds': 600}
+[ 122.6s] B cox grid#2 eta=0.05,max_depth=2,colsample_bytree=0.4,min_child_weight=10,subsample=0.8,reg_lambda=2.0 C=0.6187 {'eta': 0.05, 'max_depth': 2, 'colsample_bytree': 0.4, 'min_child_weight': 10, 'subsample': 0.8, 'reg_lambda': 2.0, 'rounds': 400}
+[ 132.5s] B aft grid#2 eta=0.05,max_depth=2,colsample_bytree=0.4,min_child_weight=10,subsample=0.8,reg_lambda=2.0 C=0.6123 {'eta': 0.05, 'max_depth': 2, 'colsample_bytree': 0.4, 'min_child_weight': 10, 'subsample': 0.8, 'reg_lambda': 2.0, 'rounds': 400}
+[ 142.0s] B cox grid#3 eta=0.03,max_depth=2,colsample_bytree=0.3,min_child_weight=20,subsample=0.7,reg_lambda=5.0 C=0.6189 {'eta': 0.03, 'max_depth': 2, 'colsample_bytree': 0.3, 'min_child_weight': 20, 'subsample': 0.7, 'reg_lambda': 5.0, 'rounds': 600}
+[ 151.9s] B aft grid#3 eta=0.03,max_depth=2,colsample_bytree=0.3,min_child_weight=20,subsample=0.7,reg_lambda=5.0 C=0.6147 {'eta': 0.03, 'max_depth': 2, 'colsample_bytree': 0.3, 'min_child_weight': 20, 'subsample': 0.7, 'reg_lambda': 5.0, 'rounds': 600}
+[ 167.1s] B cox grid#4 eta=0.03,max_depth=4,colsample_bytree=0.3,min_child_weight=20,subsample=0.8,reg_lambda=5.0 C=0.6147 {'eta': 0.03, 'max_depth': 4, 'colsample_bytree': 0.3, 'min_child_weight': 20, 'subsample': 0.8, 'reg_lambda': 5.0, 'rounds': 300}
+[ 175.7s] B aft grid#4 eta=0.03,max_depth=4,colsample_bytree=0.3,min_child_weight=20,subsample=0.8,reg_lambda=5.0 C=0.6115 {'eta': 0.03, 'max_depth': 4, 'colsample_bytree': 0.3, 'min_child_weight': 20, 'subsample': 0.8, 'reg_lambda': 5.0, 'rounds': 300}
+[ 187.3s] B cox grid#5 eta=0.02,max_depth=2,colsample_bytree=0.2,min_child_weight=15,subsample=0.7,reg_lambda=10.0 C=0.6191 {'eta': 0.02, 'max_depth': 2, 'colsample_bytree': 0.2, 'min_child_weight': 15, 'subsample': 0.7, 'reg_lambda': 10.0, 'rounds': 800}
+[ 199.4s] B aft grid#5 eta=0.02,max_depth=2,colsample_bytree=0.2,min_child_weight=15,subsample=0.7,reg_lambda=10.0 C=0.6224 {'eta': 0.02, 'max_depth': 2, 'colsample_bytree': 0.2, 'min_child_weight': 15, 'subsample': 0.7, 'reg_lambda': 10.0, 'rounds': 800}
+[ 216.5s] B cox grid#6 eta=0.02,max_depth=3,colsample_bytree=0.2,min_child_weight=5,subsample=0.9,reg_lambda=1.0 C=0.6226 {'eta': 0.02, 'max_depth': 3, 'colsample_bytree': 0.2, 'min_child_weight': 5, 'subsample': 0.9, 'reg_lambda': 1.0, 'rounds': 800}
+[ 238.5s] B aft grid#6 eta=0.02,max_depth=3,colsample_bytree=0.2,min_child_weight=5,subsample=0.9,reg_lambda=1.0 C=0.6133 {'eta': 0.02, 'max_depth': 3, 'colsample_bytree': 0.2, 'min_child_weight': 5, 'subsample': 0.9, 'reg_lambda': 1.0, 'rounds': 800}
+[ 249.4s] B cox grid#7 eta=0.05,max_depth=3,colsample_bytree=0.6,min_child_weight=10,subsample=0.8,reg_lambda=2.0 C=0.6165 {'eta': 0.05, 'max_depth': 3, 'colsample_bytree': 0.6, 'min_child_weight': 10, 'subsample': 0.8, 'reg_lambda': 2.0, 'rounds': 300}
+[ 260.2s] B aft grid#7 eta=0.05,max_depth=3,colsample_bytree=0.6,min_child_weight=10,subsample=0.8,reg_lambda=2.0 C=0.6135 {'eta': 0.05, 'max_depth': 3, 'colsample_bytree': 0.6, 'min_child_weight': 10, 'subsample': 0.8, 'reg_lambda': 2.0, 'rounds': 300}
+[ 294.4s] C tuned blend: xgb_cox + xgb_aft                 C=0.6249 {'cox': {'eta': 0.02, 'max_depth': 3, 'colsample_bytree': 0.2, 'min_child_weight': 5, 'subsample': 0.9, 'reg_lambda': 1.0, 'rounds': 800}, 'aft': {'eta': 0.02, 'max_depth': 2, 'colsample_bytree': 0.2, 'min_child_weight': 15, 'subsample': 0.7, 'reg_lambda': 10.0, 'rounds': 800}}
+[ 321.3s] D shift-masked (mask 24 QRS/PR cols): cox        C=0.6213 {}
+[ 321.3s] D shift-masked (mask 24 QRS/PR cols): aft        C=0.6254 {}
+[ 321.3s] D shift-masked blend                             C=0.6260 {}
+top 30 gain:
+STAGEINITDAY    0.0
+META            0.0
+LOC             0.0
+METALOC1        0.0
+METALOC2        0.0
+METALOC3        0.0
+METALOC4        0.0
+METALOC5        0.0
+METALOC6        0.0
+RECSTATUS1      0.0
+RECSTATUS2      0.0
+RECSTATUS3      0.0
+AEACNRIB        0.0
+SAECOUNT        0.0
+SAESOC_1        0.0
+SAESOC_2        0.0
+SAESOC_3        0.0
+SAESOC_4        0.0
+SAESOC_5        0.0
+SAESOC_6        0.0
+SAESOC_7        0.0
+SAESOC_8        0.0
+SAESOC_9        0.0
+SAESOC_10       0.0
+SAESOC_11       0.0
+SAESOC_12       0.0
+SAESOC_13       0.0
+SAESOC_14       0.0
+SAESOC_15       0.0
+SAESOC_16       0.0
+total time 324.1
