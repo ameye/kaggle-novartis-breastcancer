@@ -1,0 +1,63 @@
+{
+  "model": "coxnet",
+  "trials": 30,
+  "best_trial": 28,
+  "search_score": 0.6264,
+  "best_params": {
+    "l1_ratio": 0.11286610229411172,
+    "alpha_min_ratio": 0.09663877074437437
+  },
+  "defaults": {
+    "l1_ratio": 0.5,
+    "alpha_min_ratio": 0.02
+  },
+  "confirm_seeds": [
+    101,
+    314,
+    11,
+    29,
+    53
+  ],
+  "baseline_confirm": {
+    "full_mean": 0.5961,
+    "full_sd": 0.002,
+    "proxy_mean": 0.5865,
+    "proxy_sd": 0.0056,
+    "full_per_seed": [
+      0.5973,
+      0.597,
+      0.5985,
+      0.5945,
+      0.5931
+    ],
+    "proxy_per_seed": [
+      0.5956,
+      0.5891,
+      0.5838,
+      0.579,
+      0.5849
+    ]
+  },
+  "tuned_confirm": {
+    "full_mean": 0.6207,
+    "full_sd": 0.0035,
+    "proxy_mean": 0.6134,
+    "proxy_sd": 0.0029,
+    "full_per_seed": [
+      0.6166,
+      0.6221,
+      0.6244,
+      0.6164,
+      0.6239
+    ],
+    "proxy_per_seed": [
+      0.6139,
+      0.6143,
+      0.613,
+      0.6084,
+      0.6172
+    ]
+  },
+  "delta_full": 0.0246,
+  "delta_proxy": 0.0269
+}

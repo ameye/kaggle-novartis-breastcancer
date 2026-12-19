@@ -1,0 +1,65 @@
+{
+  "model": "rsf",
+  "trials": 30,
+  "best_trial": 29,
+  "search_score": 0.6219,
+  "best_params": {
+    "min_samples_leaf": 35,
+    "max_features": 0.1,
+    "n_estimators": 500
+  },
+  "defaults": {
+    "min_samples_leaf": 15,
+    "max_features": "sqrt",
+    "n_estimators": 500
+  },
+  "confirm_seeds": [
+    101,
+    314,
+    11,
+    29,
+    53
+  ],
+  "baseline_confirm": {
+    "full_mean": 0.6174,
+    "full_sd": 0.0041,
+    "proxy_mean": 0.6106,
+    "proxy_sd": 0.0046,
+    "full_per_seed": [
+      0.6146,
+      0.613,
+      0.6224,
+      0.6147,
+      0.6223
+    ],
+    "proxy_per_seed": [
+      0.6098,
+      0.6048,
+      0.6145,
+      0.6068,
+      0.617
+    ]
+  },
+  "tuned_confirm": {
+    "full_mean": 0.6193,
+    "full_sd": 0.0016,
+    "proxy_mean": 0.6152,
+    "proxy_sd": 0.0021,
+    "full_per_seed": [
+      0.6173,
+      0.6191,
+      0.6219,
+      0.6184,
+      0.6199
+    ],
+    "proxy_per_seed": [
+      0.6158,
+      0.6136,
+      0.6165,
+      0.6122,
+      0.618
+    ]
+  },
+  "delta_full": 0.0019,
+  "delta_proxy": 0.0046
+}

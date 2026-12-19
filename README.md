@@ -28,7 +28,11 @@ each STUDYTYPE stratum and averaged 50/50. Higher `prediction` = higher progress
 - `src/common.py` — shared paths, seeds, rank/z-score helpers, trial-proxy mask, repeated-CV OOF + blend helpers
 - `src/models.py` — shared model fitters (XGB-Cox/AFT, CatBoost SurvivalAft, RSF, Coxnet, GBSA); one signature
   `fn(X_tr, t_tr, e_tr, X_va) -> risk`, CatBoost/scikit-survival imported lazily
-- `tests/` — pytest suite on synthetic data (metric vs lifelines, CV folds, helpers, fitters)
+- `tests/` — pytest suite (metric vs lifelines, CV folds, helpers, fitters; real-data tests skip without `data/`)
+- `src/tune.py` — Optuna search for one model family (`python src/tune.py rsf --trials 30`): objective is
+  mean − 0.5·SD of repeated-CV C over 3 seeds, defaults enqueued as trial 0, then best vs defaults re-scored on 5
+  unseen seeds; writes `reports/models/tune_<model>.json`
+- `src/tracking.py` — optional MLflow logging (local SQLite store; no-op if MLflow is missing)
 - `src/run_models.py` — CV benchmark: Coxnet, RSF, GBSA, XGB-Cox, XGB-AFT, blends
 - `src/model_report.py` — `reports/models/MODEL_REPORT.md` + `cv_comparison.png`
 - `src/predict.py` — trains the CV-best 5-model blend on all train, writes `submission.csv`
@@ -41,7 +45,11 @@ each STUDYTYPE stratum and averaged 50/50. Higher `prediction` = higher progress
 - `src/exp_v3.py`, `src/exp_v3_models.py`, `src/exp_v3_blend.py`, `src/exp_v3_cat.py` — round-3 repeated-CV
   harness (5 seeds × 5 folds + trial-proxy slice), feature ablations, model-family screen, blend comparison
 - `src/smoke_synthetic_test.py` — end-to-end 900-row synthetic hidden-test smoke test (40/60 STUDYTYPE)
-- `notebooks/novartis_breastcancer_v3.ipynb` — **current upload-ready notebook** (EDA + v3 features + tuned
+- `notebooks/novartis_breastcancer_v5.ipynb` — **current upload-ready notebook** (v4 with Optuna-tuned parameters;
+  Kaggle push folder `kaggle_notebook_v5/`, id `sanyaoluameye/novartis-notebook-v5`). v4 is the last submitted
+  version (public LB 0.69). v5 was made by editing the v4 notebook directly, so `src/make_notebook_v3.py` still
+  regenerates v4 only.
+- `notebooks/novartis_breastcancer_v3.ipynb` — earlier notebook (EDA + v3 features + tuned
   XGB-Cox/XGB-AFT + CatBoost SurvivalAft + bagged predictions + within-STUDYTYPE z-score blend)
 - `reports/models/ROUND3_CHANGELOG.md` — what was implemented/rejected from the method note, with numbers
 - `src/make_notebook.py` — builds the uploadable .ipynb from the project sources
@@ -104,13 +112,18 @@ env -u PYTHONPATH /opt/data/venv-kaggle/bin/python src/predict.py
 env -u PYTHONPATH /opt/data/venv-kaggle/bin/python src/make_kernel.py
 ```
 
-Windows alternative (uv, Python 3.13):
+Windows alternative (uv, Python 3.13). Keep the venv **outside OneDrive** — synced folders lock files and
+break installs (`os error 5/396`); use `UV_LINK_MODE=copy` if hardlinking fails:
 
 ```powershell
-uv venv .venv --python 3.13
-uv pip install --python .venv\Scripts\python.exe -r requirements.txt pytest
-.venv\Scripts\python.exe -m pytest -q
+uv venv C:\Users\<you>\venvs\novartis --python 3.13
+$env:UV_LINK_MODE='copy'
+uv pip install --python C:\Users\<you>\venvs\novartis\Scripts\python.exe -r requirements.txt pytest
+C:\Users\<you>\venvs\novartis\Scripts\python.exe -m pytest -q
 ```
+
+Experiment tracking: set `NOVARTIS_TRACKING_DIR` to a folder outside OneDrive, run `src/tune.py`, then
+`mlflow ui --backend-store-uri sqlite:///<that folder>/mlflow.db`.
 
 
 ## Round 3 — repeated-CV results (5 seeds × 5 folds; pooled OOF Harrell C)
@@ -144,3 +157,21 @@ Round 4 adds scikit-survival RSF (0.6182) + Coxnet via a public offline wheel da
 and trial-proxy 0.6120 → 0.6168 in repeated CV. Notebook v4: `notebooks/novartis_breastcancer_v4.ipynb`.
 
 Full details and numbers: `reports/models/ROUND3_CHANGELOG.md`.
+
+## Round 5 — Optuna tuning (`src/tune.py`, tracked with MLflow)
+
+Per-model search (25–30 trials, objective = mean − 0.5·SD of pooled OOF C over seeds 42/7/2025), then
+best-vs-defaults on 5 **unseen** seeds (101, 314, 11, 29, 53), full OOF / trial-proxy slice:
+
+| model | defaults | tuned | Δ full | Δ proxy |
+|---|---|---|---|---|
+| Coxnet (l1 0.11, alpha floor 0.097) | 0.5961 | 0.6207 | +0.0246 | +0.0269 |
+| XGB-Cox (depth 2, colsample .085, mcw 37, 300 rounds) | 0.6147 | 0.6247 | +0.0100 | +0.0197 |
+| CatBoost (depth 6, lr .031, l2 4.2, 350 it) | 0.6218 | 0.6236 | +0.0018 | +0.0016 |
+| XGB-AFT (colsample .055, mcw 10.7, 500 rounds) | 0.6207 | 0.6226 | +0.0019 | +0.0016 |
+| RSF (leaf 35, 10% features) | 0.6174 | 0.6193 | +0.0019 | +0.0046 |
+| **5-model rank blend** | **0.6297 ± 0.0050** | **0.6331 ± 0.0043** | **+0.0035** | **+0.0065** |
+
+The blend gain is positive on every unseen seed (+0.0017 to +0.0051). All seeds share the same 1,146 patients,
+so this guards against split noise, not against overfitting the data; the public leaderboard may not show it.
+Per-model results and parameters: `reports/models/tune_*.json`; notebook v5 uses them.

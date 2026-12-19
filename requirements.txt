@@ -26,3 +26,7 @@ matplotlib>=3.10,<4
 seaborn>=0.13,<1
 tabulate>=0.9,<1
 ipython>=8,<9
+
+# Experiment tracking and hyperparameter search (local use only; not needed on Kaggle)
+mlflow>=3,<4
+optuna>=4,<6

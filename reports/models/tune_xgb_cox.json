@@ -1,0 +1,71 @@
+{
+  "model": "xgb_cox",
+  "trials": 25,
+  "best_trial": 17,
+  "search_score": 0.6259,
+  "best_params": {
+    "max_depth": 2,
+    "subsample": 0.8965811504059262,
+    "colsample_bytree": 0.08524391829150128,
+    "min_child_weight": 37.33995859275086,
+    "reg_lambda": 0.8854827367761735,
+    "rounds": 300
+  },
+  "defaults": {
+    "max_depth": 3,
+    "subsample": 0.9,
+    "colsample_bytree": 0.2,
+    "min_child_weight": 5,
+    "reg_lambda": 1.0,
+    "rounds": 800
+  },
+  "confirm_seeds": [
+    101,
+    314,
+    11,
+    29,
+    53
+  ],
+  "baseline_confirm": {
+    "full_mean": 0.6147,
+    "full_sd": 0.0059,
+    "proxy_mean": 0.5968,
+    "proxy_sd": 0.0062,
+    "full_per_seed": [
+      0.6062,
+      0.6152,
+      0.6205,
+      0.6102,
+      0.6215
+    ],
+    "proxy_per_seed": [
+      0.5917,
+      0.5969,
+      0.6003,
+      0.5887,
+      0.6063
+    ]
+  },
+  "tuned_confirm": {
+    "full_mean": 0.6247,
+    "full_sd": 0.0035,
+    "proxy_mean": 0.6165,
+    "proxy_sd": 0.0023,
+    "full_per_seed": [
+      0.6201,
+      0.6269,
+      0.6292,
+      0.6211,
+      0.626
+    ],
+    "proxy_per_seed": [
+      0.6147,
+      0.6191,
+      0.6163,
+      0.6133,
+      0.6189
+    ]
+  },
+  "delta_full": 0.01,
+  "delta_proxy": 0.0197
+}
