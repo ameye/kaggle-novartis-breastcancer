@@ -1,0 +1,12 @@
+xgb_cox   full 0.6238 proxy 0.6109 [  5.6s]
+xgb_aft   full 0.6304 proxy 0.6160 [ 12.5s]
+cat_aft   full 0.6308 proxy 0.6136 [ 63.2s]
+rsf       full 0.6220 proxy 0.6197 [118.2s]
+coxnet    full 0.6336 proxy 0.6239 [124.2s]
+cox_mlp   full 0.5662 proxy 0.5419 [152.9s]
+disc_mlp  full 0.6096 proxy 0.6034 [184.7s]
+blend 5+[] -> full 0.6392 proxy 0.6265
+blend 5+['cox_mlp'] -> full 0.6370 proxy 0.6213
+blend 5+['disc_mlp'] -> full 0.6391 proxy 0.6274
+blend 5+['cox_mlp', 'disc_mlp'] -> full 0.6374 proxy 0.6232
+done 184.8

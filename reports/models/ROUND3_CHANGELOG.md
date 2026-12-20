@@ -174,3 +174,24 @@ The 6-row placeholder path is covered by the notebook smoke test.
   no optuna/mlflow at runtime; tuned values are hardcoded constants; sksurv wheel install cell retained.
 - **Submission: blocked today by the 3/day cap (all three used). Auto-submit scheduled 00:05 UTC via cron
   job 9f52e53ec397.**
+
+
+---
+
+## 11. MLP assessment (round 5+) — built, validated, rejected
+
+- Installed CPU torch (2.16.0+cpu) locally; built `src/exp_v5_mlp.py` with two leak-safe variants on the
+  581-col design (impute+standardise inside fold, inner-holdout early stopping):
+  - **Cox-MLP** (Breslow partial likelihood): seed-42 full **0.5662** / proxy 0.5419 — overfits badly.
+  - **Discrete-time MLP** (softmax over 8 event-time bins, censored-aware NLL): full **0.6096** / proxy 0.6034.
+- Seed-42 6-model blend check (`src/exp_v5_mlp_blend42.py`): 5-model tuned blend **0.6392 / 0.6265** →
+  +cox_mlp 0.6370/0.6213 (hurts), +disc_mlp 0.6391/0.6274 (proxy +0.0009, noise), +both 0.6374/0.6232 (hurts).
+- **Verdict: raw-feature MLPs do not add value.** With n=1,146 and 581 mostly-weak features, the tuned
+  XGB/CatBoost/RSF/Coxnet stack already saturates the learnable signal; an MLP on the same features overfits
+  without adding a distinct inductive bias the blend can exploit. Not adopted; notebook unchanged (v5).
+- Remaining high-EV levers (in order): (1) trial-stratum specialisation (train a member on the trial-proxy
+  subset / weight toward trial-like patients) to attack the unmeasured STUDYTYPE=1 half; (2) learning-to-rank
+  tree objectives (XGB rank:pairwise / LightGBM lambdarank) that optimise the C-index ordering directly;
+  (3) learned stacking of the 5 OOFs; (4) 5-seed bagging for every member. A pairwise-concordance MLP is the
+  last MLP variant worth a single cheap shot, but expected value is low given the two MLPs above both landed
+  below every tree model.
