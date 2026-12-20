@@ -285,3 +285,11 @@ is the leader's "published clinical panel" insight rediscovered — a pure clini
 from the longitudinal-heavy trees.
 
 ADOPTED: v6 = tuned 5-model blend + P5-Coxnet (grade, ER, PR, menostat, age), equal rank weights.
+
+## §17 · Round 11 submission — v6 lifts public LB to 0.70 (20 Dec)
+
+`novartis-notebook-v6` (kernel v1, ref **60178645**) adds the P5 compact-clinical Coxnet as a 6th
+equal-weight blend member. Kaggle kernel OOF blend **0.6452** (v5 was 0.6390, +0.0062); **public LB
+0.70** — the first leaderboard movement since v3 (0.67 -> 0.68 -> 0.69 -> **0.70**), one step below
+the 0.71 leaders. Confirms the panel-diversity finding transfers to the scored (trial-inclusive)
+test set, not just the registry OOF.
