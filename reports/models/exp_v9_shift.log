@@ -1,0 +1,5 @@
+shift targets: 34 schedule-span cols, 17 recording-count cols
+baseline blend    full 0.6392 proxy 0.6265
+shifted-EVAL      full 0.6359 proxy 0.6226  (delta -0.0033 / -0.0039)
+shift-AUG train   full 0.6355 proxy 0.6237  (delta -0.0037 / -0.0028)
+done 337.6
