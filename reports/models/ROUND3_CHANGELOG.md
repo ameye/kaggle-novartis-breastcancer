@@ -293,3 +293,14 @@ equal-weight blend member. Kaggle kernel OOF blend **0.6452** (v5 was 0.6390, +0
 0.70** — the first leaderboard movement since v3 (0.67 -> 0.68 -> 0.69 -> **0.70**), one step below
 the 0.71 leaders. Confirms the panel-diversity finding transfers to the scored (trial-inclusive)
 test set, not just the registry OOF.
+
+## §18 · Round 13 — de-collinearity pruning REJECTED (20 Dec)
+
+Round-12 audit found 291 pairs |r|>0.90 (many perfect) and VIF ~1e12 on 6 features. Pruning 50
+perfectly-collinear columns (|r|>0.999, union-find groups) and re-screening the 6-model blend,
+seed 42: full 0.6453/0.6312 -> pruned 0.6415/0.6299 (**-0.0038/-0.0013**). Pruning HURTS: with
+colsample_bytree 0.055-0.085 each tree sees ~5-8% of features, so redundant copies act as feature
+augmentation (more chances to draw a signal). Collinearity is harmless/helpful for a subsampled
+tree ensemble; the linear members already regularise it. "Drop collinear features" applies to
+unregularised linear models, not here. The collinearity audit is retained in the v6-review notebook
+as documentation, not as a change to adopt.
