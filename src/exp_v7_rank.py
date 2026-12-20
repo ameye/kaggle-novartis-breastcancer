@@ -24,25 +24,27 @@ proxy = trial_proxy_mask(X.index)
 SEED = 42
 
 
-def build_rank_rows(Xtr, ttr, etr):
+def build_rank_rows(Xtr, ttr, etr, max_comp=60, seed=0):
+    rng = np.random.default_rng(seed)
     ev_idx = np.where(etr == 1)[0]
-    Xi, Xj, lab, grp = [], [], [], []
+    Xr, lab, grp = [], [], []
     for i in ev_idx:
         ti = ttr[i]
         comp = np.where((ttr > ti) | ((ttr == ti) & (etr == 0)))[0]
         comp = comp[comp != i]
         if len(comp) == 0:
             continue
-        Xi.append(Xtr[i]); Xj.append(Xtr[comp])
-        lab.append(1); lab.append(np.zeros(len(comp), np.int32))
+        if len(comp) > max_comp:
+            comp = rng.choice(comp, max_comp, replace=False)
+        Xr.append(Xtr[i]); Xr.append(Xtr[comp])
+        lab.extend([1]); lab.extend([0] * len(comp))
         grp.append(1 + len(comp))
-    Xr = np.vstack([np.array(Xi)] + Xj)
-    return Xr, np.concatenate(lab), np.array(grp, np.int32)
+    return np.vstack(Xr).astype(np.float32), np.array(lab, np.int32), np.array(grp, np.int32)
 
 
-def lgb_rank_predict(Xtr, ttr, etr, Xva, n_est=400, lr=0.05, leaves=31):
+def lgb_rank_predict(Xtr, ttr, etr, Xva, n_est=300, lr=0.05, leaves=31):
     import lightgbm as lgb
-    Xr, yr, grp = build_rank_rows(Xtr, ttr, etr)
+    Xr, yr, grp = build_rank_rows(Xtr, ttr, etr, seed=0)
     m = lgb.LGBMRanker(objective='lambdarank', metric='ndcg', n_estimators=n_est, learning_rate=lr,
                        num_leaves=leaves, min_child_samples=20, label_gain=[0, 1], n_jobs=-1,
                        random_state=SEED, verbosity=-1)
@@ -50,9 +52,9 @@ def lgb_rank_predict(Xtr, ttr, etr, Xva, n_est=400, lr=0.05, leaves=31):
     return m.predict(Xva)
 
 
-def xgb_rank_predict(Xtr, ttr, etr, Xva, n_est=400, lr=0.05, max_depth=4):
+def xgb_rank_predict(Xtr, ttr, etr, Xva, n_est=300, lr=0.05, max_depth=4):
     import xgboost as xgb
-    Xr, yr, grp = build_rank_rows(Xtr, ttr, etr)
+    Xr, yr, grp = build_rank_rows(Xtr, ttr, etr, seed=0)
     d = xgb.DMatrix(Xr, label=yr, missing=np.nan)
     d.set_group(grp)
     p = dict(objective='rank:pairwise', eval_metric='ndcg@10', eta=lr, max_depth=max_depth,

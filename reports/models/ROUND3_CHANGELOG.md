@@ -209,3 +209,25 @@ The 6-row placeholder path is covered by the notebook smoke test.
 - Interpretation: the proxy slice is intrinsically harder (a specific subpopulation), not a distribution the
   model can specialise to; dropping 1,146->818 loses more signal than it gains focus. Full-trained models
   already transfer better. Rejected; notebook unchanged.
+
+
+---
+
+## 13. Learning-to-rank + learned stacking (round 6b) — both rejected
+
+- **Learning-to-rank** (`src/exp_v7_rank.py`): per-event queries of permissible pairs, LGBM lambdarank /
+  XGB rank:pairwise (comparators subsampled to 60/event). Seed-42: lgb_rank 0.6034/0.5770, xgb_rank
+  0.5934/0.5784 — both below every tuned survival model. The pair-ordering signal is already captured by
+  the cox/aft likelihood objectives; an explicit rank loss adds nothing. (First run OOM'd at full risk sets;
+  fixed with comparator subsampling.)
+- **Learned stacking** on the 5 tuned OOFs (leave-one-seed-out on the 5 confirm seeds): logistic(event)
+  0.5886 (bad target); ridge(−log t) 0.6335/0.6210; ridge(−rank t) 0.6332/0.6209 vs equal-rank blend
+  0.6331/0.6225. Full is flat (+0.0004, noise) and the trial-proxy slice is slightly WORSE (−0.0015).
+  Equal-weight rank averaging is effectively optimal for these five members; no learned stacker adopted.
+
+**Net:** with MLP (§11), trial-subset (§12), learning-to-rank and learned stacking all rejected, the
+v5 5-model equal-rank blend (0.6331 / 0.6225) is the ceiling for this feature set and model family on
+n = 1,146. Remaining gap to the leader (public LB 0.71) is most plausibly public-LB noise/overfit and the
+unmeasurable STUDYTYPE=1 half. Anything further needs a qualitatively different lever (external public
+breast-cancer survival data as priors — allowed as freely-available external data — or a much deeper
+longitudinal feature effort), not more model tweaks.
