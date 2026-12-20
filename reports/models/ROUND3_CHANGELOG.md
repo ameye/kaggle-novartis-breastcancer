@@ -271,3 +271,17 @@ Seed-42, tuned 5-model blend (baseline 0.6392 full / 0.6265 proxy):
 5-seed noise) — the follow-up-structure features carry little of the signal, so the 0.71 leader's
 trial edge is not follow-up-shift robustness; (2) shift-augmentation is rejected (dilutes signal,
 same pattern as exp_v6 trial-subset). The simulation is retained as a stress-test tool only.
+
+## §16 · Rounds 10–11 — compact clinical-panel member (+0.005 full / +0.004 proxy)
+
+External-cohort pretraining (GBSG2 breast-RCT via sksurv, 686 rows) was tested on an aligned
+5-feature clinical core (grade/ER/PR/menostat/age). Pooling GBSG2 added NOTHING (cold 0.5762 vs
+pooled 0.5769 core solo) — external trial data does not transfer. BUT the experiment revealed a
+real, reproducible win: a compact-clinical Coxnet on those 5 features, added as a 6th blend member,
+lifts the tuned 5-model blend consistently across all 5 seeds (per-seed deltas +0.0047..+0.0059
+full / +0.0032..+0.0045 proxy; mean +0.0052/+0.0037). Richer panels (8/14 cols) have higher solo C
+but less diversity and lift the blend less; XGB-Cox overfits the 5 features; GBSA ties Coxnet. This
+is the leader's "published clinical panel" insight rediscovered — a pure clinical view decorrelates
+from the longitudinal-heavy trees.
+
+ADOPTED: v6 = tuned 5-model blend + P5-Coxnet (grade, ER, PR, menostat, age), equal rank weights.
