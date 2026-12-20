@@ -304,3 +304,19 @@ augmentation (more chances to draw a signal). Collinearity is harmless/helpful f
 tree ensemble; the linear members already regularise it. "Drop collinear features" applies to
 unregularised linear models, not here. The collinearity audit is retained in the v6-review notebook
 as documentation, not as a change to adopt.
+
+## §19 · Round 14 — prior-therapy trajectory features: borderline, NOT significant (20 Dec)
+
+Added 15 cross-modality trajectory features (tx_first_day/span/since_last, sequencing order + gaps,
+latest-line response PM_last_bresp/reas_prog/ongoing, total duration/burden). 5-seed paired deltas:
+
+|                    | full           | proxy          |
+|--------------------|----------------|----------------|
+| 6-model base       | 0.6380±0.0041  | 0.6261±0.0031  |
+| +trajectory        | 0.6396±0.0049  | 0.6278±0.0035  |
+| paired delta       | +0.0016        | +0.0018        |
+
+Per-seed full deltas: +0.0090 / +0.0015 / +0.0002 / -0.0004 / -0.0023 (seed-42 inflated); proxy
+4/5 positive. Mean positive but t<1 (std 0.004/0.003) — **not significant**, and the seed-42 screen
+(+0.0022 proxy) was optimistic. Weak signal vs the panel member (+0.005/+0.004, 5/5 positive).
+Held, not adopted; a cleaner feature subset is the only follow-up worth the cost.

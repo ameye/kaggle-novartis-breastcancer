@@ -1,0 +1,14 @@
+seed 42 done 144s
+seed 7 done 296s
+seed 2025 done 452s
+seed 101 done 613s
+seed 314 done 768s
+BASE 6-model  full 0.6380±0.0041  proxy 0.6261±0.0031
+AUG  6-model  full 0.6396±0.0049  proxy 0.6278±0.0035
+paired deltas  full +0.0016  proxy +0.0018
+  seed 42: full +0.0090  proxy +0.0062
+  seed 7: full +0.0015  proxy +0.0013
+  seed 2025: full +0.0002  proxy +0.0004
+  seed 101: full -0.0004  proxy +0.0023
+  seed 314: full -0.0023  proxy -0.0013
+done 768.7
