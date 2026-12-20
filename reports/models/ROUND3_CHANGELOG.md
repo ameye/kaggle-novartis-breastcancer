@@ -255,3 +255,19 @@ the LB gap is the unmeasurable STUDYTYPE=1 side. Ported its three offline-safe t
 **Rejected** — consistent with MLP/rank/stacking: our tuned 5-model ensemble saturates.
 Kept the notebook's trial-shift simulation (schedule→constant, recording→Poisson) as a
 stronger ST1 stress proxy for future screens (validation only, no model change).
+
+## §15 · Round 9 — trial-shift simulation proxy (20 Dec)
+
+Ported the 0.71 notebook's trial-shift simulation (schedule->constant, recording->Poisson) as a
+stress test. `src/exp_v9_shift.py` perturbs 34 schedule-span + 17 recording-count columns only.
+Seed-42, tuned 5-model blend (baseline 0.6392 full / 0.6265 proxy):
+
+| screen                    | full   | proxy  | delta        |
+|---------------------------|--------|--------|--------------|
+| shifted-EVAL (robustness) | 0.6359 | 0.6226 | -33/-39 (e-4)|
+| shift-AUG train           | 0.6355 | 0.6237 | -37/-28 (e-4)|
+
+**Findings:** (1) our blend is robust to the simulated observational->trial shift (-0.003, within
+5-seed noise) — the follow-up-structure features carry little of the signal, so the 0.71 leader's
+trial edge is not follow-up-shift robustness; (2) shift-augmentation is rejected (dilutes signal,
+same pattern as exp_v6 trial-subset). The simulation is retained as a stress-test tool only.
