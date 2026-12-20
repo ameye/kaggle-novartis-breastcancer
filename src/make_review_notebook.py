@@ -65,7 +65,7 @@ one.""" ,
 
     7: """## Metric — domain-stratified Harrell's C
 
-`0.5·C(STUDYTYPE=1) + 0.5·C(STUDYTYPE=2)`. C is the concordance index: the fraction of *comparable*
+`0.5 * C(STUDYTYPE=1) + 0.5 * C(STUDYTYPE=2)`. C is the concordance index: the fraction of *comparable*
 patient pairs (both with an event, or the earlier event before the other's censor time) where the
 higher-risk patient is ranked higher. A score of 0.5 is random; ~0.63–0.65 is where our models
 sit. Note the stratification: ranking *within* each study matters equally, so a model that
@@ -209,7 +209,7 @@ expected — and it is real: **291 pairs have |r| > 0.90**, many of them *perfec
 * `VS_HEIGHT_*` aggregates (first/last/mean/min/max/base) are all **identical** — height is constant per patient
 * `VS_*_first == VS_*_base` for baseline-captured vitals (diastolic/systolic BP)
 * `*_lastday` and `*_since_last` are algebraically linked (r = −1)
-* SOC vs HLG adverse-event encodings are redundant (`SAESOC_9 ↔ SAEHLG_3`, …)
+* SOC vs HLG adverse-event encodings are redundant (`SAESOC_9 <-> SAEHLG_3`, …)
 * `ECG_QTINTERV_*` vs `ECG_QTINTERCAT_*` (continuous ↔ categorical twin)
 
 VIF (on the top-40 importance features) explodes to ~1e12 on `PS_last_day`, `PS_since_last`,

@@ -1,0 +1,12 @@
+% Pandoc header-includes: make long code lines wrap instead of overflowing the page.
+% Uses only listings built-ins (no extra packages) so it compiles under tectonic.
+\lstset{
+  breaklines=true,
+  breakatwhitespace=false,
+  basicstyle=\ttfamily\footnotesize,
+  columns=fullflexible,
+  frame=single,
+  framerule=0.4pt,
+  xleftmargin=0.8em,
+  xrightmargin=0.8em
+}
