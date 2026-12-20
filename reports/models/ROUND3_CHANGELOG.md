@@ -231,3 +231,27 @@ n = 1,146. Remaining gap to the leader (public LB 0.71) is most plausibly public
 unmeasurable STUDYTYPE=1 half. Anything further needs a qualitatively different lever (external public
 breast-cancer survival data as priors — allowed as freely-available external data — or a much deeper
 longitudinal feature effort), not more model tweaks.
+
+## §14 · Round 8 — port of 0.71 notebook techniques (20 Dec)
+
+Analysed the top-public 0.71 notebook "What survives a change of study?" (areebbb). Its
+registry C (0.6327–0.6431) is statistically identical to ours (0.6331 full / 0.6225 proxy);
+the LB gap is the unmeasurable STUDYTYPE=1 side. Ported its three offline-safe techniques
+(scipy/sklearn only, no new wheels) and screened on seed-42:
+
+| member (standalone)          | full   | proxy  |
+|------------------------------|--------|--------|
+| comparable-pair ranker       | 0.6180 | 0.6068 |
+| martingale-residual ET       | 0.6240 | 0.6139 |
+| censored horizon ensemble    | 0.6227 | 0.6145 |
+
+| blend vs 5-model (0.6392/0.6265) | full   | proxy  | delta        |
+|-----------------------------------|--------|--------|--------------|
+| +pair                             | 0.6383 | 0.6255 | -9/-10 (e-4) |
+| +et_mart                          | 0.6389 | 0.6267 | -3/+2        |
+| +horizon                          | 0.6375 | 0.6256 | -17/-9       |
+| +all three                        | 0.6379 | 0.6262 | -13/-3       |
+
+**Rejected** — consistent with MLP/rank/stacking: our tuned 5-model ensemble saturates.
+Kept the notebook's trial-shift simulation (schedule→constant, recording→Poisson) as a
+stronger ST1 stress proxy for future screens (validation only, no model change).

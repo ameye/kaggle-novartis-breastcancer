@@ -1,0 +1,15 @@
+pair      full 0.6180 proxy 0.6068 [  3.3s]
+et_mart   full 0.6240 proxy 0.6139 [ 18.5s]
+horizon   full 0.6227 proxy 0.6145 [459.0s]
+
+5-model blend      full 0.6392 proxy 0.6265
+blend+pair                       full 0.6383 proxy 0.6255
+blend+pair+pair                  full 0.6369 proxy 0.6240
+blend+pair+et_mart+horizon       full 0.6379 proxy 0.6262
+blend+et_mart                    full 0.6389 proxy 0.6267
+blend+pair+et_mart               full 0.6387 proxy 0.6266
+blend+pair+et_mart+horizon       full 0.6379 proxy 0.6262
+blend+horizon                    full 0.6375 proxy 0.6256
+blend+pair+horizon               full 0.6372 proxy 0.6252
+blend+pair+et_mart+horizon       full 0.6379 proxy 0.6262
+done 459.5
