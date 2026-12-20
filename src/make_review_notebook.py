@@ -132,7 +132,7 @@ is needed) and its feature importance is normalised to [0,1] and averaged:
 * `coxnet` — |standardised coefficient|
 
 RSF is omitted (sksurv does not expose MDI). The consolidated top-25 (below) shows what actually
-drives the ranking: **metastatic site (METALOC4 = liver), prior-therapy timing (PM/PR/PS *_day,
+drives the ranking: **metastatic site (METALOC4, a masked anatomical site), prior-therapy timing (PM/PR/PS *_day,
 *_since_last), adverse-event counts (CMCOUNT, CMATC, MHHLG), ECG intervals, and STAGEINITDAY**.
 Anything absent from the top is a candidate for pruning."""
 
@@ -246,6 +246,93 @@ for c, v in sorted(vifs.items(), key=lambda kv: -kv[1])[:20]:
     print(f"  {c:30s} {v:10.1f}")
 '''
 
+DATA_DICT_MD = """## Data dictionary (raw, from the competition)
+
+**Advanced breast cancer on Ribociclib-based regimens**, observational registry (`STUDYTYPE=2`) and
+interventional trial (`STUDYTYPE=1`). Every patient is in the **Day-99 landmark risk set**
+(`PROGRESSDAY > 99`): all features stop at Day 99. `*DAY` values are relative to Baseline (Day 0),
+negative before Baseline.
+
+### train.csv — baseline (293 features + 2 targets)
+
+| Column | Meaning | Values |
+|---|---|---|
+| `USUBJID` | patient ID (16-char hex) | — |
+| `STUDYTYPE` | 1 = interventional trial, 2 = observational registry | always 2 in train |
+| `ETHNIC` | race/ethnicity | 1 Caucasian, 2 Black, 3 Asian, 97 Unknown, 98 Other |
+| `MENOSTAT` | menopausal status | 1 pre-/peri-, 2 post- |
+| `AGEGROUP` | age bracket | 1 <50, 2 50–<60, 3 60–<70, 4 70–<80, 5 ≥80 |
+| `STAGEINIT` / `STAGEBSL` | AJCC stage at initial diagnosis / baseline | 0=0, 1=IA, 2=IB, 3=IIA, 4=IIB, 5=IIIA, 6=IIIB, 7=IIIC, 8=IV |
+| `STAGEINITDAY` | day of initial staging | ≤ 99 |
+| `META`, `LOC` | baseline metastatic / locally advanced | 0/1 |
+| `METALOC[1-6]` | metastatic involvement, 6 **masked** anatomical sites | 0/1 |
+| `RECSTATUS[1-3]` | **masked** receptor statuses | 0 Negative, 1 Positive |
+| `HISTGRAD` | histological grade | 1 well, 2 mod., 3 poor, 4 undiff., 99 Unknown |
+| `AEACNRIB` | Ribociclib AE dose action (**masked**) | 1/2/blank |
+| `SAECOUNT` + `SAESOC_[1-17]` + `SAEHLG_[1-41]` | serious adverse events; **masked** MedDRA SOC/HLG counts | HLG 13, 22 absent |
+| `CTCCOUNT` + `CTCSOC_[1-17]` + `CTCHLG_[1-25]` | CTCAE grade ≥3 events; **masked** MedDRA SOC/HLG | blank when CTCCOUNT=0 |
+| `MHCOUNT` + `MHSOC_[1-24]` + `MHHLG_[1-72]` | medical history; **masked** MedDRA SOC/HLG | blank when MHCOUNT=0 |
+| `CMCOUNT` + `CMATC_[1-70]` | concomitant medications; **masked** WHO ATC counts | ATC 65 absent |
+| `THERAPY[1-5]` | baseline combination therapy | 1 SERD (Fulvestrant), 2 non-steroidal AI (Anastrozole/Letrozole), 3 steroidal AI (Exemestane), 4 chemo, 5 GnRH (Goserelin) |
+| `PROGRESS` | **target** event | 1 progression, 0 right-censored |
+| `PROGRESSDAY` | **target** time | days to progression/censor, > 99 |
+
+### Longitudinal tables (`train|test/<TABLE>.csv`, keyed by USUBJID, ≤ Day 99)
+
+| Table | Columns | Meaning |
+|---|---|---|
+| `VS` | `VSTESTDAY, HRTRATE, DIABP, SYSBP, WEIGHT, HEIGHT` | sitting heart rate (bpm), diastolic/systolic BP (mmHg), weight (kg), height (cm) |
+| `ECOG` | `ECOGDAY, ECOG` | performance status 0 (fully active) … 4 (disabled) |
+| `ECG` | `ECGDAY, QTCFTIME, QTINTERV, QTINTERCAT, QRSINTERV, PRINTERV, RRINTERV, EGHEARTRAT` | QTcF (ms), uncorrected QT (ms), QT category (1 <480, 2 480–500, 3 >500 ms), QRS/PR intervals, RR (ms), ECG heart rate (bpm) |
+| `QS1` | `QSDAY, SCORE1, SCORE2, SCORE3` | QLQ-C30: SCORE1 global health (↑better), SCORE2 functional (↑better), SCORE3 symptom burden (↑worse) |
+| `QS2` | `QSDAY, SCORE4, SCORE5` | QLQ-BR23: SCORE4 breast symptom (↑worse), SCORE5 functional (↑better) |
+| `PriorMED` | `PTMEDNAM, PTMEDSTARTDAY, PTMEDENDDAY, PTMEDSET, PTMEDBRESP, PTMEDREAS` | drug class (**masked** 1–6), start/end day, setting (1 adjuvant, 2 neoadjuvant, 3 other), best response (1 CR, 2 PR, 3 SD, 4 PD), stop reason (1 progression, 2 non-progression) |
+| `PriorRAD` | `RADIOSTARTDAY, RADIOENDDAY, RADIOSET, RADIOLOC` | start/end day, setting, site (1 LN, 2 Breast, 3 Brain, 4 Thorax, 5 Abdomen, 6 Other) |
+| `PriorSUR` | `SURGERYDAY, SURGERYRESIDIS` | surgery day, residual disease (0 No, 1 Yes, 98 NA, 99 Unknown) |
+
+### Study-shift caveats (why the trial side is hard)
+
+* Train contains **only `STUDYTYPE=2`**; `THERAPY5` and 59 study-specific alias columns are all-zero
+  in train yet active for `STUDYTYPE=1` in the hidden test.
+* `QRSINTERV` and `PRINTERV` are **always missing** for `STUDYTYPE=1` — hence we drop the whole QRS/PR
+  block rather than leak study type through their missingness.
+"""
+
+FEATURE_DICT_MD = """## Engineered feature dictionary (the 581 design columns)
+
+`build_features()` reduces the 8 longitudinal tables + 295 baseline columns to 558 features;
+`build_design_v3()` adds clinical/physio/interaction blocks to reach **581**. Naming scheme:
+
+**Longitudinal aggregation suffixes** — per `(table, variable)`: `{TABLE}_{VAR}_{agg}`
+| suffix | meaning |
+|---|---|
+| `_first` / `_last` | first / last recorded value |
+| `_mean`, `_min`, `_max`, `_std` | distribution across assessments |
+| `_n` | number of measurements (recording count) |
+| `_base` | baseline value (last on/before Day 0, else first) |
+| `_change` | last − first |
+| `_slope100` | per-100-day slope |
+| `_twmean` | time-weighted mean (AUC / span) |
+| `_lastday` / `_since_last` | day of last measurement / days since it (99 − lastday) |
+
+**Structure / coverage** — `has_{TABLE}` (patient has ≥1 record), `n_missing_row` (per-patient
+missing-count), uncoded-event residual counts (`SAE_uncoded_n`, …).
+
+**Prior-therapy blocks** — `PM_` prior medication (n, n_unique_drug, drug/set/response/reason counts,
+`first_start_day`, `last_end_day`, `since_last_end`, `duration_max`, `n_missing_end`); `PR_` prior
+radiotherapy (n, set/site counts, `last_end_day`, `since_last_end`); `PS_` prior surgery (n,
+`residis_*` counts, `last_day`, `since_last`).
+
+**Clinical / physio / ordinal blocks (design_v3)** — ECOG trajectory (`ECOG_first/last/max/mean/n/
+any_ge1/any_ge2/worsened/change`), BMI, baseline vitals, receptor phenotype, de-novo stage-4,
+stage×meta interactions, ordinal encodings (`AGEGROUP_ord`, `*_ord`), and interaction terms
+`{A}_x_{B}` (e.g. `METALOC4_x_MET_n_sites`).
+
+**The 5-feature clinical panel** (v6 member) is *not* part of the 581 — it is `grade, ER, PR,
+menostat, age` pulled straight from `HISTGRAD, RECSTATUS1, RECSTATUS2, MENOSTAT, AGEGROUP`.
+"""
+
+
 FINDINGS_MD = """## Findings & where to improve next
 
 **1. Collinearity pruning (lowest-risk next step).** Drop the perfectly-redundant columns: keep one
@@ -276,6 +363,10 @@ def main():
         if i in ANNOT:
             new.append(md(ANNOT[i]))
         new.append(c)
+        if i == 6:    # after data loading -> raw data dictionary
+            new.append(md(DATA_DICT_MD))
+        if i == 21:   # after feature engineering -> engineered feature dictionary
+            new.append(md(FEATURE_DICT_MD))
 
     new += [md(IMPORTANCE_MD), code(IMPORTANCE_CODE),
             md(COLLINEARITY_MD), code(COLLINEARITY_CODE),
