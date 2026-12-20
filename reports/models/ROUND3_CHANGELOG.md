@@ -195,3 +195,17 @@ The 6-row placeholder path is covered by the notebook smoke test.
   (3) learned stacking of the 5 OOFs; (4) 5-seed bagging for every member. A pairwise-concordance MLP is the
   last MLP variant worth a single cheap shot, but expected value is low given the two MLPs above both landed
   below every tree model.
+
+
+---
+
+## 12. Trial-stratum specialisation (round 6) — rejected
+
+- Hypothesis: train each family on the trial-proxy subset (META==1, ECOG<=1, complete receptors, n=818)
+  to specialise to the unseen STUDYTYPE=1 distribution, then route ST1 -> proxy-trained, ST2 -> full-trained.
+- Seed-42 screen (`src/exp_v6_trial.py`): proxy-trained members are STRICTLY WORSE on the proxy slice than
+  full-trained ones — xgb_cox 0.5815 vs 0.6109, xgb_aft 0.5693 vs 0.6160, cat 0.5838 vs 0.6136, rsf 0.5916
+  vs 0.6197, coxnet 0.5986 vs 0.6239; blend 0.5950 vs 0.6267. Routing-weight sweep monotonically worsens.
+- Interpretation: the proxy slice is intrinsically harder (a specific subpopulation), not a distribution the
+  model can specialise to; dropping 1,146->818 loses more signal than it gains focus. Full-trained models
+  already transfer better. Rejected; notebook unchanged.

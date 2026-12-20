@@ -1,0 +1,28 @@
+proxy-trained xgb_cox   proxy-slice C 0.5815 [  5.8s]
+proxy-trained xgb_aft   proxy-slice C 0.5693 [ 11.2s]
+proxy-trained cat_aft   proxy-slice C 0.5838 [ 61.9s]
+proxy-trained rsf       proxy-slice C 0.5916 [ 97.7s]
+proxy-trained coxnet    proxy-slice C 0.5986 [102.2s]
+full-trained  xgb_cox   proxy-slice C 0.6109 [106.6s]
+full-trained  xgb_aft   proxy-slice C 0.6160 [115.9s]
+full-trained  cat_aft   proxy-slice C 0.6136 [173.1s]
+full-trained  rsf       proxy-slice C 0.6197 [232.1s]
+full-trained  coxnet    proxy-slice C 0.6239 [238.0s]
+
+-- proxy-slice C comparison (full-trained vs proxy-trained) --
+xgb_cox   full 0.6109 | proxy-trained 0.5815
+xgb_aft   full 0.6160 | proxy-trained 0.5693
+cat_aft   full 0.6136 | proxy-trained 0.5838
+rsf       full 0.6197 | proxy-trained 0.5916
+coxnet    full 0.6239 | proxy-trained 0.5986
+
+proxy-slice blend, full-trained only : 0.6267
+proxy-slice blend, proxy-trained only: 0.5950
+
+-- per-family routing weight w on proxy slice (equal weights across families) --
+  w=0.00 -> proxy-slice C 0.6267
+  w=0.25 -> proxy-slice C 0.6216
+  w=0.50 -> proxy-slice C 0.6142
+  w=0.75 -> proxy-slice C 0.6048
+  w=1.00 -> proxy-slice C 0.5950
+done 238.4
