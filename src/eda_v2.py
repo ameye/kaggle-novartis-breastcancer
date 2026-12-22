@@ -21,6 +21,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
+from scipy.stats import chi2_contingency
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
@@ -119,6 +120,35 @@ def graph_continuous(name, vals, fname):
     fig.tight_layout(); fig.savefig(FIG / fname); plt.close(fig)
 
 
+def categorical_table(v, labels):
+    """Detail table: per-level counts + event rate with dictionary labels + chi2 p."""
+    df = pd.DataFrame({"v": pd.to_numeric(pd.Series(v), errors="coerce"), "e": e}).dropna()
+    cats = sorted(df["v"].dropna().unique())
+    rows = []
+    for x in cats:
+        sub = df[df["v"] == x]
+        rows.append([str(labels.get(x, int(x) if float(x).is_integer() else x)),
+                     f"{len(sub)}", f"{int(sub['e'].sum())}", f"{sub['e'].mean():.1%}"])
+    try:
+        tab = pd.crosstab(df["v"], df["e"])
+        _, p, _, _ = chi2_contingency(tab)
+    except Exception:
+        p = np.nan
+    return (pd.DataFrame(rows, columns=["Level", "n", "events", "event%"]).to_markdown(index=False)
+            + f"\n\n(χ² p = {p:.2e})\n")
+
+
+def continuous_table(v):
+    """Detail table: one-row summary stats for a continuous/count variable."""
+    df = pd.DataFrame({"v": pd.to_numeric(pd.Series(v), errors="coerce"), "e": e}).dropna()
+    s = df["v"]
+    row = pd.DataFrame([[f"{len(df)}", f"{int(np.isnan(pd.to_numeric(pd.Series(v), errors='coerce')).sum())}",
+                         f"{s.min():.4g}", f"{s.median():.4g}", f"{s.max():.4g}",
+                         f"{s.mean():.3f}", f"{s.std():.3f}"]],
+                       columns=["n", "missing", "min", "median", "max", "mean", "std"])
+    return row.to_markdown(index=False)
+
+
 def variable(name, meaning, vals, labels, fname):
     v = pd.to_numeric(pd.Series(vals), errors="coerce")
     c, nu = uci(v)
@@ -129,7 +159,10 @@ def variable(name, meaning, vals, labels, fname):
         graph_continuous(name, v, fname)
     emit(f"**{name}** — {meaning} · non-null {nu}, unique {nuni}, "
          f"C = {fmt_c(c)} ({direction(c)}) · signal {signal(c):.3f}")
-    emit(f"![{name}](figures/{fname})\n")
+    emit(f"![{name}](figures/{fname})")
+    emit("")
+    emit(categorical_table(v, labels) if 2 <= nuni <= 12 else continuous_table(v))
+    emit("")
 
 
 def short_meaning(c):
