@@ -339,3 +339,11 @@ redundant" STAGEBSL loses signal: its non-IV one-hot levels distinguish the 33 n
 baseline patients (a real low-risk subpopulation), which binary META cannot. The imbalanced
 variables carry marginal-but-real signal, and the subsampled trees (colsample 0.055-0.085) handle
 sparse categories natively — imbalance does not add noise here. Full 581-design retained.
+
+## §21 · Round 16 — probit-rank blending: marginal (20 Dec)
+
+Leaderboard #1 blends members on norm.ppf(rank) (probit), not raw ranks. Screened on the saved
+5-seed 6-model OOFs: probit full 0.6392±0.0046 vs rank01 0.6382±0.0042 (**+0.0009**, 4/5 seeds
+positive), proxy 0.6260 vs 0.6262 (**-0.0002**, noise). Marginal full gain, flat proxy — free to
+adopt but not a real lever. Held pending the bigger ideas (discrete-hazard member, pairwise-ranker
+family, SurvPFN).
