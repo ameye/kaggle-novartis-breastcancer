@@ -76,10 +76,10 @@ t_res = np.maximum(t - 99.0, 1.0)
 oof["compact"] = np.zeros(len(X))'''
 
 OOF_LOOP_AFTER = '    oof["pair"][va] = pair_logit_predict(B[tr], t[tr], e[tr], B[va])'
-OOF_LOOP_INSERT = OOF_LOOP_AFTER + '''
-        for _m in CH_MEMBERS.values():
-            _m.fit(CHF.iloc[tr], t_res[tr], e[tr])
-        oof["compact"][va] = _ch_probit(np.mean([_ch_probit(_m.predict(CHF.iloc[va])) for _m in CH_MEMBERS.values()], axis=0))'''
+OOF_LOOP_INSERT = (OOF_LOOP_AFTER +
+    '\n    for _m in CH_MEMBERS.values():'
+    '\n        _m.fit(CHF.iloc[tr], t_res[tr], e[tr])'
+    '\n    oof["compact"][va] = _ch_probit(np.mean([_ch_probit(_m.predict(CHF.iloc[va])) for _m in CH_MEMBERS.values()], axis=0))')
 
 TEST_INSERT_AFTER = 'scores["pair"] = pair_bagged(seeds=(SEED,))'
 TEST_INSERT = TEST_INSERT_AFTER + '''

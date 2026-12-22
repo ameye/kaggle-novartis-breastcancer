@@ -1055,9 +1055,9 @@ for k, (tr, va) in enumerate(folds):
         oof["coxnet"][va] = coxnet_predict(X[tr], t[tr], e[tr], X[va])
         oof["panel"][va] = coxnet_predict(P[tr], t[tr], e[tr], P[va])
     oof["pair"][va] = pair_logit_predict(B[tr], t[tr], e[tr], B[va])
-        for _m in CH_MEMBERS.values():
-            _m.fit(CHF.iloc[tr], t_res[tr], e[tr])
-        oof["compact"][va] = _ch_probit(np.mean([_ch_probit(_m.predict(CHF.iloc[va])) for _m in CH_MEMBERS.values()], axis=0))
+    for _m in CH_MEMBERS.values():
+        _m.fit(CHF.iloc[tr], t_res[tr], e[tr])
+    oof["compact"][va] = _ch_probit(np.mean([_ch_probit(_m.predict(CHF.iloc[va])) for _m in CH_MEMBERS.values()], axis=0))
     print(f"fold {k} done")
 
 rk = lambda a: rankdata(a) / len(a)
