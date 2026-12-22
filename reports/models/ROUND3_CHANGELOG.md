@@ -409,3 +409,16 @@ clinical models) + ensemble breadth, not reachable from observable-data CV.
    Blend robust; diversity (esp. panel) absorbs the shift.
 
 CONCLUSION: the registry-side model is saturated — no honest lever remains on the observable data.
+
+## §28 · Round 21 — leader's Compact_IPCW_P head ADOPTED as v9 member (22 Dec)
+
+Ported the leader #1's single strongest component — Compact_IPCW_P (IPCW CatBoost horizon
+classifiers 7 horizons x 3 seeds on CLIN + CLIN_MEAS, plus a PairLogit on CLIN; ~50-feature compact
+clinical set, T-99 horizons). Tested honestly on OUR 5-seed folds:
+
+  standalone 0.6565/0.6455 (beats every v8 member; best v8 member = pair 0.6403).
+  v8 0.6435/0.6311 -> v9 0.6470/0.6350 (**+0.0035 full / +0.0039 proxy**, all 5 seeds positive).
+
+This REFINES the earlier "registry saturated" conclusion: our v8 was ~0.0035-0.004 below the leader's
+registry side, via this compact-clinical IPCW+pair head (a feature+objective axis we did not have).
+Adopt as v9.

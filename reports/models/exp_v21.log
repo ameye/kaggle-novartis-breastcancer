@@ -1,0 +1,20 @@
+compact-clinical features: (1146, 451)
+seed 42 done
+seed 7 done
+seed 2025 done
+seed 101 done
+seed 314 done
+  seed 42: full 0.6527 proxy 0.6423
+  seed 7: full 0.6560 proxy 0.6442
+  seed 2025: full 0.6623 proxy 0.6502
+  seed 101: full 0.6558 proxy 0.6467
+  seed 314: full 0.6556 proxy 0.6442
+
+v8 (8-model)            full 0.6435±0.0034  proxy 0.6311±0.0023
+v8 + compact_ipcw (9)   full 0.6470±0.0033  proxy 0.6350±0.0022
+paired delta            full +0.0035  proxy +0.0039
+  seed 42: full +0.0033  proxy +0.0036
+  seed 7: full +0.0033  proxy +0.0032
+  seed 2025: full +0.0037  proxy +0.0046
+  seed 101: full +0.0040  proxy +0.0045
+  seed 314: full +0.0032  proxy +0.0035
