@@ -320,3 +320,22 @@ Per-seed full deltas: +0.0090 / +0.0015 / +0.0002 / -0.0004 / -0.0023 (seed-42 i
 4/5 positive. Mean positive but t<1 (std 0.004/0.003) — **not significant**, and the seed-42 screen
 (+0.0022 proxy) was optimistic. Weak signal vs the panel member (+0.005/+0.004, 5/5 positive).
 Held, not adopted; a cleaner feature subset is the only follow-up worth the cost.
+
+## §20 · Round 15 — variable-hygiene (drop imbalance/redundancy) REJECTED (20 Dec)
+
+Audited baseline imbalance + collinearity (STAGEBSL↔META Cramer V 0.978; ETHNIC 96.3% Caucasian n=1
+Black; METALOC3/THERAPY4/THERAPY3/RECSTATUS1/3 near-constant). Screened 3 drop-lists (seed 42,
+6-model blend = 0.6453/0.6312 full):
+
+| variant  | dropped | cols | full   | proxy  |
+|----------|---------|------|--------|--------|
+| full     | 0       | 581  | 0.6453 | 0.6312 |
+| minimal  | 9 (STAGEBSL) | 572 | 0.6425 | 0.6309 |
+| moderate | 17 (+ETHNIC,METALOC3,THERAPY4) | 564 | 0.6429 | 0.6315 |
+| aggressive| 20 (+RECSTATUS1/3,THERAPY3) | 561 | 0.6428 | 0.6313 |
+
+All variants DEGRADE full OOF (-0.0024..-0.0028); proxy flat. Dropping even the "obviously
+redundant" STAGEBSL loses signal: its non-IV one-hot levels distinguish the 33 non-metastatic
+baseline patients (a real low-risk subpopulation), which binary META cannot. The imbalanced
+variables carry marginal-but-real signal, and the subsampled trees (colsample 0.055-0.085) handle
+sparse categories natively — imbalance does not add noise here. Full 581-design retained.

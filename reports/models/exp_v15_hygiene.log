@@ -1,0 +1,6 @@
+variant      drop  cols     full    proxy
+full            0   581   0.6453   0.6312  [164s]
+minimal         9   572   0.6425   0.6309  [302s]
+moderate       17   564   0.6429   0.6315  [449s]
+aggressive     20   561   0.6428   0.6313  [593s]
+done 593.4
