@@ -347,3 +347,11 @@ Leaderboard #1 blends members on norm.ppf(rank) (probit), not raw ranks. Screene
 positive), proxy 0.6260 vs 0.6262 (**-0.0002**, noise). Marginal full gain, flat proxy — free to
 adopt but not a real lever. Held pending the bigger ideas (discrete-hazard member, pairwise-ranker
 family, SurvPFN).
+
+## §22 · Round 17 — discrete-time hazard CatBoost member REJECTED (20 Dec)
+
+8-interval discrete-hazard CatBoost (leader #1 technique) on the full 581 design: standalone 0.6304,
+but adding it to the 6-model blend gives -0.0006 full / -0.0009 proxy (seed 42). Same features as
+the existing members -> no diversity. KEY LESSON: the leader's diversity is FEATURE-SET diversity
+(multiple feature engineering pipelines), not model-family diversity on one design. Next lever:
+build the domain-invariant "biological" feature set as a separate member.
