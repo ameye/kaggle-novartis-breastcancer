@@ -422,3 +422,14 @@ clinical set, T-99 horizons). Tested honestly on OUR 5-seed folds:
 This REFINES the earlier "registry saturated" conclusion: our v8 was ~0.0035-0.004 below the leader's
 registry side, via this compact-clinical IPCW+pair head (a feature+objective axis we did not have).
 Adopt as v9.
+
+## §29 · Round 21 submission — v9 = 0.70 public LB (22 Dec)
+
+`novartis-notebook-v9` (kernel v1, ref **60292864**): 9-member blend (+leader Compact_IPCW_P).
+Kaggle OOF 0.6500 (v8 0.6466). Public LB **0.70** — flat for the 4th time.
+
+The compact head is a real member (+0.0035/+0.0039, 5/5 seeds, standalone 0.6565 — the strongest
+single member we've ever had), and v9 is our best model (CV 0.6470/0.6350, +0.0088 over v6). Yet the
+2-decimal public LB does not move. Definitive: the metric is 50% STUDYTYPE=1 (unmeasurable from
+train), so even a +0.0088 registry-side CV gain is diluted below the rounding threshold on the
+public split. The 0.70 -> 0.72 gap is the trial side, full stop.
