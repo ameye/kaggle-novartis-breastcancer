@@ -383,3 +383,11 @@ the bio feature set: standalone 0.6403 (vs round-8 pair 0.618 — proper preproc
 5-seed paired deltas vs v7: **+0.0016 full / +0.0006 proxy**, all seeds positive
 (+0.0021/+0.0015/+0.0012/+0.0018/+0.0013 full). Consistent small win, no proxy degradation -> adopt
 as v8 member.
+
+## §26 · Round 19 submission — v8 = 0.70 public LB (22 Dec)
+
+`novartis-notebook-v8` (kernel v1, ref **60267613**): 8-member blend (+pair-logit). Kaggle OOF 0.6475
+(v7 0.6466). Public LB **0.70** — flat. Three leader #1 techniques adopted (panel, bio, pair) with
+cumulative CV +0.0053 full / +0.0049 proxy over the tuned 5-model baseline, but the 2-decimal public
+split is pinned at 0.70. Conclusion: the leader's 0.72 is the trial-side (SurvPFN + per-study
+clinical models) + ensemble breadth, not reachable from observable-data CV.
