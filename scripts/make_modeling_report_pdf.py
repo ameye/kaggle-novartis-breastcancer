@@ -1,12 +1,11 @@
-"""Render the modeling-report notebook to PDF via pandoc -> tectonic."""
+"""Render the modeling-report notebook to PDF via pandoc -> tectonic (colored code)."""
 import pypandoc
 
 extra = [
     "--pdf-engine=/opt/data/tectonic",
-    "--highlight-style=tango",
-    "--listings",
+    "--highlight-style=pygments",
+    "-H", "reports/models/_pdf_highlighting_header.tex",
     "--toc", "--toc-depth=2",
-    "-H", "reports/models/_pdf_listings_header.tex",
     "--resource-path=reports/modeling_report",
     "-V", "geometry:margin=2.2cm",
     "-V", "colorlinks=true",
