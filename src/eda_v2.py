@@ -80,14 +80,14 @@ def graph_categorical(name, vals, labels, fname):
     n = df.groupby("v")["e"].size().reindex(cats)
     er = df.groupby("v")["e"].mean().reindex(cats)
     if len(cats) == 2:
-        fig, ax = plt.subplots(figsize=(5.2, 3.0))
+        fig, ax = plt.subplots(figsize=(4.2, 2.8))
         bars = ax.bar(names, er.values * 100, color=[PAL[0], PAL[1]])
         ax.set_ylabel("event rate %"); ax.set_ylim(0, max(100, er.max() * 115))
         for b, nn, r in zip(bars, n, er):
             ax.text(b.get_x() + b.get_width() / 2, r * 100 + 2, f"n={nn}\n{r:.0%}", ha="center", fontsize=8)
         ax.set_title(f"{name} — event rate")
     else:
-        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.5, 3.1))
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.4, 3.0))
         ax1.bar(names, n.values, color=PAL[0])
         ax1.set_title(f"{name} — distribution"); ax1.set_ylabel("patients")
         ax1.tick_params(axis="x", rotation=30)
@@ -103,7 +103,7 @@ def graph_continuous(name, vals, fname):
     df = pd.DataFrame({"v": pd.to_numeric(pd.Series(vals), errors="coerce"), "e": e}).dropna()
     if df["v"].nunique() < 2:
         return
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.5, 3.1))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.4, 3.0))
     for ev, lab, col in [(1, "event", PAL[1]), (0, "censored", PAL[2])]:
         sub = df[df["e"] == ev]["v"]
         if len(sub):
@@ -159,7 +159,7 @@ def variable(name, meaning, vals, labels, fname):
         graph_continuous(name, v, fname)
     emit(f"**{name}** — {meaning} · non-null {nu}, unique {nuni}, "
          f"C = {fmt_c(c)} ({direction(c)}) · signal {signal(c):.3f}")
-    emit(f"![{name}](figures/{fname})")
+    emit(f"![{name}](figures/{fname}){{width=100%}}")
     emit("")
     emit(categorical_table(v, labels) if 2 <= nuni <= 12 else continuous_table(v))
     emit("")
@@ -182,16 +182,16 @@ kmf = KaplanMeierFitter()
 kmf.fit(t, e)
 km_med = kmf.median_survival_time_
 emit("## Outcome\n")
-fig, ax = plt.subplots(figsize=(6.5, 3.4))
+fig, ax = plt.subplots(figsize=(6.2, 3.2))
 kmf.plot_survival_function(ax=ax, color=PAL[0])
 ax.set_title("Progression-free survival (all patients)"); ax.set_xlabel("days"); ax.set_ylabel("PFS")
 fig.tight_layout(); fig.savefig(FIG / "km_overall.png"); plt.close(fig)
-emit(f"![KM](figures/km_overall.png)\n")
+emit(f"![KM](figures/km_overall.png){{width=100%}}")
 emit(f"Kaplan–Meier median PFS = **{km_med:.0f} days**; raw median PROGRESSDAY {np.median(t):.0f} d. "
      f"PROGRESSDAY spans {t.min():.0f}–{t.max():.0f} d.\n")
 graph_continuous("PROGRESSDAY", t, "hist_progressday.png")
 emit("**PROGRESSDAY** — TARGET time to progression/censoring (shown for reference only).\n")
-emit("![hist](figures/hist_progressday.png)\n")
+emit("![hist](figures/hist_progressday.png){width=100%}")
 
 # ---- demographics & disease -------------------------------------------------------------
 emit("## Demographics & disease\n")
@@ -219,13 +219,13 @@ def block_figure(block_name, prefix, n_idx, title):
     cols = [c for c in (f"{prefix}{i}" for i in range(1, n_idx + 1)) if c in train.columns]
     prev = (train[cols].fillna(0) > 0).sum().sort_values(ascending=False).head(15)
     sig = {c: signal(uci(pd.to_numeric(train[c], errors="coerce"))[0]) for c in prev.index}
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.5, 3.4))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.4, 3.2))
     ax1.barh(prev.index[::-1], prev.values[::-1], color=PAL[0])
     ax1.set_title(f"{title} — patients affected (top 15)"); ax1.set_xlabel("patients")
     ax2.barh(prev.index[::-1], [sig[c] for c in prev.index[::-1]], color=PAL[1])
     ax2.set_title(f"{title} — univariate signal (top 15)"); ax2.set_xlabel("|C−0.5|")
     fig.tight_layout(); fig.savefig(FIG / f"block_{block_name}.png"); plt.close(fig)
-    emit(f"![{title}](figures/block_{block_name}.png)\n")
+    emit(f"![{title}](figures/block_{block_name}.png){{width=100%}}")
 
 
 block_figure("sae", "SAESOC_", 17, "SAE system organ classes")
@@ -267,6 +267,11 @@ emit(dfr.to_markdown(index=False))
 emit("")
 
 report = "\n".join(MD)
+# normalize: guarantee a blank line before every heading and image (emit() callers are
+# inconsistent about trailing newlines, which otherwise makes pandoc escape '##' as literal text)
+import re as _re
+report = _re.sub(r"\n(?=#{1,6} )", "\n\n", report)
+report = _re.sub(r"\n(?=!\[)", "\n\n", report)
 (OUT / "EDA_V2.md").write_text(report)
 (OUT / "summary.json").write_text(json.dumps({
     "n_patients": n_pat, "n_events": int(e.sum()), "event_rate": float(e.mean()),
