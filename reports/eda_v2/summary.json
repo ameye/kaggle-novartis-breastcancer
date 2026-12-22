@@ -1,0 +1,6 @@
+{
+ "n_patients": 1146,
+ "n_events": 606,
+ "event_rate": 0.5287958115183246,
+ "median_pfs": 772.5
+}
