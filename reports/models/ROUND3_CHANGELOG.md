@@ -375,3 +375,11 @@ FEATURE-SET diversity, not model-family diversity. Adopt as v7 member.
 OOF 0.6466 (v6 0.6453). Public LB **0.70** — unchanged from v6. The bio member is a real CV gain
 (+0.0037/+0.0043, 5/5 seeds positive, lower variance) but the 2-decimal public split does not move.
 v7 is the stronger model to keep (better OOF + stability) even though the public score is flat.
+
+## §25 · Round 19 — pairwise-logit ranker on bio set ADOPTED (20 Dec)
+
+Leader #1's PairLogit (direct C-index surrogate, median-impute + missing flags + clip + z-score) on
+the bio feature set: standalone 0.6403 (vs round-8 pair 0.618 — proper preprocessing matters).
+5-seed paired deltas vs v7: **+0.0016 full / +0.0006 proxy**, all seeds positive
+(+0.0021/+0.0015/+0.0012/+0.0018/+0.0013 full). Consistent small win, no proxy degradation -> adopt
+as v8 member.
