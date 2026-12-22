@@ -368,3 +368,10 @@ A CatBoost-AFT on this set is a genuinely diverse member — 5-seed paired delta
 
 Discrete-hazard on the same bio set adds nothing (redundant). CONFIRMS the leader's edge is
 FEATURE-SET diversity, not model-family diversity. Adopt as v7 member.
+
+## §24 · Round 18 submission — v7 = 0.70 public LB (22 Dec)
+
+`novartis-notebook-v7` (kernel v1, ref **60266108**): 7-member blend (+ bio CatBoost-AFT). Kaggle
+OOF 0.6466 (v6 0.6453). Public LB **0.70** — unchanged from v6. The bio member is a real CV gain
+(+0.0037/+0.0043, 5/5 seeds positive, lower variance) but the 2-decimal public split does not move.
+v7 is the stronger model to keep (better OOF + stability) even though the public score is flat.
