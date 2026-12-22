@@ -391,3 +391,21 @@ as v8 member.
 cumulative CV +0.0053 full / +0.0049 proxy over the tuned 5-model baseline, but the 2-decimal public
 split is pinned at 0.70. Conclusion: the leader's 0.72 is the trial-side (SurvPFN + per-study
 clinical models) + ensemble breadth, not reachable from observable-data CV.
+
+## §27 · Round 20 — three ports from the #1 evaluator, done honestly (22 Dec)
+
+1. **Spearman redundancy (8 members):** mean off-diagonal |rho|=0.678. The 5 tuned design members
+   are 0.69-0.94 mutually correlated; **panel is the lone decorrelated member** (0.19-0.42 vs all);
+   bio/pair sit mid-band (0.70-0.84). Confirms the ensemble is heavily redundant -> why marginal
+   gains are small.
+2. **Nested shrunk Dirichlet weights (honest: fit outer-train, score outer-val):** FULL equal 0.6295
+   -> nested-shrunk 0.6298 (**+0.0003**); TRIAL-PROXY 0.6169 -> 0.6174 (**+0.0005**). Weight
+   optimisation is a DEAD END out-of-sample. The selected weights DO concentrate on bio/panel (bio
+   0.23/0.29, panel 0.20/0.15, xgb_aft/rsf ~0.04) but that preference does not generalise — the
+   reviewer's in-sample weight C was pure selection bias.
+3. **Broader shift-stress (seed 42):** 8-member rank blend clean 0.6477 -> shifted 0.6450
+   (**-0.0026**). Per member: coxnet -0.0057, bio -0.0057 (recording totals still protocol-sensitive),
+   cat_aft -0.0042, xgb -0.002, rsf -0.0009, pair -0.0002, panel 0.0000 (invariant by construction).
+   Blend robust; diversity (esp. panel) absorbs the shift.
+
+CONCLUSION: the registry-side model is saturated — no honest lever remains on the observable data.

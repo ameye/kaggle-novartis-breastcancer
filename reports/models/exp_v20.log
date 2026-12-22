@@ -1,0 +1,55 @@
+
+=== 1. SPEARMAN RANK REDUNDANCY (mean 5-seed OOF) ===
+         xgb_cox  xgb_aft  cat_aft    rsf  coxnet  panel    bio   pair
+xgb_cox    1.000    0.935    0.863  0.939   0.744  0.234  0.796  0.836
+xgb_aft    0.935    1.000    0.888  0.866   0.737  0.231  0.791  0.821
+cat_aft    0.863    0.888    1.000  0.827   0.746  0.239  0.824  0.779
+rsf        0.939    0.866    0.827  1.000   0.694  0.194  0.785  0.821
+coxnet     0.744    0.737    0.746  0.694   1.000  0.351  0.704  0.762
+panel      0.234    0.231    0.239  0.194   0.351  1.000  0.312  0.416
+bio        0.796    0.791    0.824  0.785   0.704  0.312  1.000  0.837
+pair       0.836    0.821    0.779  0.821   0.762  0.416  0.837  1.000
+mean off-diagonal |rho|: 0.678
+
+=== 2. NESTED SHRUNK WEIGHTS (honest: fit outer-train, score outer-val) ===
+FULL registry : equal 0.6295 -> nested-shrunk 0.6298 (delta +0.0003)
+TRIAL-PROXY   : equal 0.6169 -> nested-shrunk 0.6174 (delta +0.0005)
+
+Mean shrunk weights (full):
+  bio     : 0.2262
+  panel   : 0.2016
+  pair    : 0.1408
+  cat_aft : 0.1274
+  xgb_cox : 0.1128
+  coxnet  : 0.1028
+  rsf     : 0.0445
+  xgb_aft : 0.0439
+Mean shrunk weights (proxy):
+  bio     : 0.2901
+  panel   : 0.1546
+  coxnet  : 0.1341
+  pair    : 0.1192
+  xgb_cox : 0.1106
+  cat_aft : 0.0894
+  rsf     : 0.0517
+  xgb_aft : 0.0501
+
+=== 3. SHIFT-STRESS (seed 42; protocol-sensitive members re-fit on perturbed features) ===
+  fold done 1797964242s
+  fold done 1797964272s
+  fold done 1797964300s
+  fold done 1797964328s
+  fold done 1797964357s
+
+8-member rank blend: clean 0.6477 -> shifted 0.6450 (delta -0.0026)
+per-member clean -> shifted C:
+  xgb_cox : 0.6238 -> 0.6219 (-0.0019)
+  xgb_aft : 0.6304 -> 0.6284 (-0.0020)
+  cat_aft : 0.6308 -> 0.6266 (-0.0042)
+  rsf     : 0.6220 -> 0.6211 (-0.0009)
+  coxnet  : 0.6336 -> 0.6278 (-0.0057)
+  panel   : 0.5789 -> 0.5789 (+0.0000)
+  bio     : 0.6354 -> 0.6297 (-0.0057)
+  pair    : 0.6403 -> 0.6401 (-0.0002)
+
+done 1477s
