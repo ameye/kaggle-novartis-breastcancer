@@ -355,3 +355,16 @@ but adding it to the 6-model blend gives -0.0006 full / -0.0009 proxy (seed 42).
 the existing members -> no diversity. KEY LESSON: the leader's diversity is FEATURE-SET diversity
 (multiple feature engineering pipelines), not model-family diversity on one design. Next lever:
 build the domain-invariant "biological" feature set as a separate member.
+
+## §23 · Round 18 — biological feature set + CatBoost-AFT member ADOPTED (20 Dec)
+
+Built the leader #1's domain-invariant "biological" feature set (113 cols: drop schedule/recording/
+sparse protocol artifacts; add pulse pressure/shock index/MAP/BMI, liver/bone metastasis grouping,
+de-novo vs recurrent, disease-free interval, recency decays, prior-therapy/dx-normalized timing).
+A CatBoost-AFT on this set is a genuinely diverse member — 5-seed paired deltas ALL positive:
+
+  6-model 0.6382/0.6262 -> 7-model 0.6420/0.6305 (**+0.0037 full / +0.0043 proxy**), std also shrinks.
+  per-seed full: +0.0046/+0.0046/+0.0028/+0.0038/+0.0029.
+
+Discrete-hazard on the same bio set adds nothing (redundant). CONFIRMS the leader's edge is
+FEATURE-SET diversity, not model-family diversity. Adopt as v7 member.
