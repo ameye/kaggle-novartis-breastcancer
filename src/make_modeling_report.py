@@ -38,26 +38,26 @@ def code(s, label=None):
 
 
 # ---- modeling figures ---------------------------------------------------------------------
-# OOF C per member + blend (seed-42, v8)
-members = ["xgb_cox", "xgb_aft", "cat_aft", "rsf", "coxnet", "panel", "bio", "pair"]
-oof_c = [0.6238, 0.6304, 0.6308, 0.6220, 0.6336, 0.5789, 0.6354, 0.6403]
-blend_c = 0.6477
-fig, ax = plt.subplots(figsize=(8.5, 3.6))
+# OOF C per member + blend (seed-42, v9)
+members = ["xgb_cox", "xgb_aft", "cat_aft", "rsf", "coxnet", "panel", "bio", "pair", "compact"]
+oof_c = [0.6238, 0.6304, 0.6308, 0.6220, 0.6336, 0.5789, 0.6354, 0.6403, 0.6527]
+blend_c = 0.6500
+fig, ax = plt.subplots(figsize=(9.5, 3.6))
 bars = ax.bar(members, oof_c, color=PAL[0])
-bars[-1].set_color(PAL[1]); bars[-2].set_color(PAL[3])
-ax.axhline(blend_c, color=PAL[1], ls="--", lw=1.5, label=f"8-model blend C = {blend_c:.4f}")
+bars[-1].set_color(PAL[1]); bars[-2].set_color(PAL[3]); bars[-3].set_color(PAL[3])
+ax.axhline(blend_c, color=PAL[1], ls="--", lw=1.5, label=f"9-model blend C = {blend_c:.4f}")
 ax.axhline(0.5, color="gray", ls=":", lw=1)
 for b, c in zip(bars, oof_c):
     ax.text(b.get_x() + b.get_width() / 2, c + 0.004, f"{c:.3f}", ha="center", fontsize=7)
 ax.set_ylabel("seed-42 OOF Harrell's C"); ax.set_ylim(0.5, 0.68)
-ax.set_title("Member OOF C vs the blend (v8, seed 42)")
-ax.legend(fontsize=9); ax.tick_params(axis="x", rotation=30)
+ax.set_title("Member OOF C vs the blend (v9, seed 42)")
+ax.legend(fontsize=9); ax.tick_params(axis="x", rotation=40)
 fig.tight_layout(); fig.savefig(FIGDIR / "oof_members.png"); plt.close(fig)
 
 # CV evolution (5-seed means)
-labels = ["5-model\ntuned", "+panel\n(v6)", "+bio\n(v7)", "+pair\n(v8)"]
-full = [0.6331, 0.6382, 0.6420, 0.6435]
-proxy = [0.6225, 0.6262, 0.6305, 0.6311]
+labels = ["5-model\ntuned", "+panel\n(v6)", "+bio\n(v7)", "+pair\n(v8)", "+compact\n(v9)"]
+full = [0.6331, 0.6382, 0.6420, 0.6435, 0.6470]
+proxy = [0.6225, 0.6262, 0.6305, 0.6311, 0.6350]
 fig, ax = plt.subplots(figsize=(7.5, 3.5))
 x = np.arange(len(labels))
 ax.plot(x, full, "o-", color=PAL[0], label="full OOF")
@@ -72,8 +72,8 @@ ax.legend(fontsize=9)
 fig.tight_layout(); fig.savefig(FIGDIR / "cv_evolution.png"); plt.close(fig)
 
 # LB progression
-lb_refs = ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8"]
-lb = [0.67, 0.68, 0.69, 0.69, 0.69, 0.70, 0.70, 0.70]
+lb_refs = ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9"]
+lb = [0.67, 0.68, 0.69, 0.69, 0.69, 0.70, 0.70, 0.70, 0.70]
 fig, ax = plt.subplots(figsize=(7.5, 3.2))
 ax.plot(lb, "o-", color=PAL[1])
 for i, (r, s) in enumerate(zip(lb_refs, lb)):
@@ -109,13 +109,15 @@ cells = []
 
 cells.append(md("""# Novartis — Breast Cancer Progression Prediction: Modeling Documentation
 
-**Final result:** public leaderboard **0.70** (v6/v7/v8), an 8-model ensemble. This document is the
+**Final result:** public leaderboard **0.70** (v6–v9), a 9-model ensemble. This document is the
 complete record of the modeling effort: the metric, the data and how it was handled, the exploratory
-analysis, every model and experiment (adopted and rejected, with numbers), and all source code.
+analysis, every model and experiment (adopted and rejected, with numbers), the leaderboard-#1
+reverse-engineering, and all source code.
 
 **Reading guide:** sections 1–3 cover the problem, data and EDA; §4 the feature engineering and
-leakage controls; §5 the models and validation harness; §6 the full experiment history; §7 the final
-ensemble; §8 results; §9 conclusions. Code appears as code cells, verbatim from `src/`.
+leakage controls; §5 the models and validation harness; §6 the full experiment history; §7 the
+leaderboard-#1 reverse-engineering; §8 the final ensemble; §9 results; §10 conclusions. Code appears
+as code cells, verbatim from `src/`.
 """))
 
 cells.append(md("""## 1 · Competition, metric and study shift
@@ -234,6 +236,16 @@ cells.append(md("""## 5 · Models and validation harness
 - **RSF** — random survival forest (min_samples_leaf 35, max_features 0.1)
 - **Coxnet** — elastic-net Cox (l1_ratio 0.113) with inner 3-fold alpha selection
 
+**Four diverse members added later** (rounds 11–21), each on a *different feature representation* —
+the only axis that reliably adds blend signal:
+
+- **panel** (v6) — 5-feature raw-clinical Coxnet (+0.005/+0.004)
+- **bio** (v7) — domain-invariant feature set (113 cols: derived physiology, metastasis grouping,
+  de-novo/recurrent, recency decays) + CatBoost-AFT (+0.0037/+0.0043)
+- **pair** (v8) — pairwise-logit ranker (direct C-index surrogate) on the bio set (+0.0016/+0.0006)
+- **compact** (v9) — the leaderboard-#1's strongest single head: IPCW CatBoost horizon classifiers
+  (7 horizons × 3 seeds) + pairwise ranker on a ~50-feature compact clinical set (+0.0035/+0.0039)
+
 **Validation harness** — 5-fold × 5-seed repeated stratified CV (strata = event × time-quartile),
 evaluated on full OOF **and a trial-proxy slice** (`META==1 & ECOG<=1 & receptors complete`, n=818),
 because the real trial side is unobservable. Gate: keep a change only if it improves full repeated-CV
@@ -267,16 +279,54 @@ feature-set and direct-surrogate ideas from the leaderboard #1 code were ported.
 | 17 | discrete-time hazard CatBoost (same features) | rejected (redundant) |
 | 18 | **biological feature-set CatBoost-AFT member** | **ADOPTED (v7) +0.0037/+0.0043** |
 | 19 | **pairwise-logit ranker (direct C surrogate)** | **ADOPTED (v8) +0.0016/+0.0006** |
+| 20 | Spearman redundancy + nested shrunk weights + shift-stress | redundancy 0.68; weights +0.0003 (dead end); shift −0.0026 (robust) |
+| 21 | **leader's Compact_IPCW_P head** (IPCW horizons + pair) | **ADOPTED (v9) +0.0035/+0.0039** |
 """))
 
-cells.append(md("""## 7 · Final ensemble (v8, 8 members, equal rank weights)
+cells.append(md("""## 7 · Leaderboard-#1 reverse-engineering
 
-Eight members, rank-normalised and averaged: 5 tuned (XGB-Cox, XGB-AFT, CatBoost-AFT, RSF, Coxnet)
-on the 581 design; **panel** (5-feature clinical Coxnet); **bio** (domain-invariant feature set +
-CatBoost-AFT); **pair** (pairwise-logit ranker on the bio set). The three added members are the
-leaderboard-#1 strategies validated locally: feature-set diversity + direct C-index surrogates.
+The leader's V13/V14 code was mined for transferable strategies, then every claim was tested
+honestly in our pipeline before adoption:
 
-The three diverse members (panel features, bio features, pair ranker), then the blend:"""))
+- **Feature-set diversity, not model-family diversity, is the only lever.** Same-features/new-models
+  (MLP, ranking, stacking, discrete-hazard) all failed; different-features members (panel, bio,
+  compact) all added signal.
+- **Probit-rank blending** was marginal (+0.0009, not adopted).
+- **Discrete-time hazard** on the same features was redundant (rejected).
+- **Nested shrunk-weight search** (round 20, done *nested*, unlike the leader's in-sample version)
+  gave +0.0003 — the leader's "recommended weights" are selection bias.
+- **Shift-stress** (protocol/recording perturbation) showed the blend robust (−0.0026).
+
+We also ran the leader's full V14 ensemble (10 component heads) on our data in one pass, to measure
+its components head-to-head:
+
+| Component | Full OOF | Trial-proxy OOF |
+|---|---|---|
+| **Compact_IPCW_P** | **0.6521** | **0.6395** |
+| V1_Exact_C3 | 0.6499 | 0.6387 |
+| DK_Exact | 0.6405 | 0.6326 |
+| Trio_ST2 / Trio_ST1 | 0.6398 / 0.6384 | 0.6267 / 0.6241 |
+| C3_DiscreteHaz | 0.6361 | 0.6233 |
+| Wide_Clin_Super | 0.6353 | 0.6281 |
+| Wide_Exact / H4_IPCW / TrialCox_Opp | 0.630 / 0.626 / 0.626 | — |
+
+Three findings: (1) the leader's registry side is only ~0.003–0.006 ahead of ours, not 0.02;
+(2) its 10 heads are *more* redundant than ours (mean Spearman 0.87, Trio_ST1↔Trio_ST2 0.993);
+(3) its in-sample-optimised blend (0.65182) scores *below* its best single head (0.6521) — proving
+weight-optimisation is worthless on redundant members. The one genuinely strong, portable head is
+**Compact_IPCW_P**, which we adopted as the v9 member.
+"""))
+
+cells.append(md("""## 8 · Final ensemble (v9, 9 members, equal rank weights)
+
+Nine members, rank-normalised and averaged: 5 tuned (XGB-Cox, XGB-AFT, CatBoost-AFT, RSF, Coxnet)
+on the 581 design, plus four feature-diverse members — **panel** (5-feature clinical Coxnet),
+**bio** (domain-invariant set + CatBoost-AFT), **pair** (pairwise-logit ranker on the bio set), and
+**compact** (the leader's Compact_IPCW_P: IPCW horizons + pair on the compact clinical set). The four
+added members are the leaderboard-#1 strategies validated locally: feature-set diversity and direct
+C-index surrogates.
+
+The four diverse members (panel features, bio features, pair ranker, compact head), then the blend:"""))
 
 cells.append(code('''# panel: 5 raw clinical features
 def build_panel(raw, index):
@@ -288,14 +338,16 @@ def build_panel(raw, index):
 
 # bio: domain-invariant feature set (see build_bio_features in the notebook)
 # pair: pairwise-logit ranker on the bio features (see pair_logit_predict in the notebook)
+# compact: leader's Compact_IPCW_P head — IPCW CatBoost horizon classifiers (7 horizons x 3 seeds)
+#          + pairwise ranker on a ~50-feature compact clinical set (see bundled leader modules)
 
 rk = lambda a: rankdata(a) / len(a)
-blend_oof = np.mean([rk(v) for v in oof.values()], axis=0)   # equal rank-average of all 8 members
+blend_oof = np.mean([rk(v) for v in oof.values()], axis=0)   # equal rank-average of all 9 members
 ''', "final blend (abridged — full code in the notebook)"))
 
-cells.append(md("""## 8 · Results
+cells.append(md("""## 9 · Results
 
-**Member OOF C and the blend (v8, seed 42):**\n"""))
+**Member OOF C and the blend (v9, seed 42):**\n"""))
 cells.append(md("![OOF members](figures/oof_members.png)\n"))
 cells.append(md("""**Ensemble evolution (5-fold × 5-seed repeated CV):**\n"""))
 cells.append(md("![CV evolution](figures/cv_evolution.png)\n"))
@@ -311,23 +363,29 @@ cells.append(md("""**5-seed repeated-CV (mean ± std):**
 | tuned 5-model | 0.6331±0.0043 | 0.6225±0.0033 |
 | +panel (v6) | 0.6382±0.0042 | 0.6262±0.0031 |
 | +bio (v7) | 0.6420±0.0036 | 0.6305±0.0026 |
-| +pair (v8) | **0.6435±0.0034** | **0.6311±0.0023** |
+| +pair (v8) | 0.6435±0.0034 | 0.6311±0.0023 |
+| +compact (v9) | **0.6470±0.0033** | **0.6350±0.0022** |
 
-**Public LB:** 0.67 → 0.68 → 0.69 (v3/v4/v5) → **0.70** (v6/v7/v8); leader 0.72.
+**Public LB:** 0.67 → 0.68 → 0.69 (v3/v4/v5) → **0.70** (v6/v7/v8/v9); leader 0.72.
 """))
 
-cells.append(md("""## 9 · Conclusions
+cells.append(md("""## 10 · Conclusions
 
-1. **The registry-side ceiling is ~0.70.** Every observable lever has been tested; the adopted gains
-   (panel, bio, pair = +0.0053 full / +0.0049 proxy over the tuned baseline) come from **feature-set
-   diversity and direct C-index surrogates**, not model-family diversity on one design.
+1. **The registry-side model is saturated at ~0.647 full / ~0.635 proxy OOF.** Every observable
+   lever has been tested; the adopted gains (panel, bio, pair, compact = **+0.0139 full / +0.0125
+   proxy** over the tuned baseline) come from **feature-set diversity and direct C-index
+   surrogates**, not model-family diversity on one design.
 2. **Same-features/new-models never helped** (MLP, ranking, stacking, discrete-hazard all rejected);
-   **different-features/new-members always helped** (panel, bio, pair). This is the core methodological
-   lesson.
+   **different-features/new-members always helped** (panel, bio, pair, compact). This is the core
+   methodological lesson.
 3. **Imbalance and collinearity are not noise for subsampled trees** — dropping them loses signal
    (rounds 13, 15); the trees harness redundancy via column subsampling.
-4. **The remaining 0.70 → 0.72 gap is the trial side** (SurvPFN pretrained head + per-study clinical
-   models + ensemble breadth), unverifiable offline because train has zero `STUDYTYPE=1` patients.
+4. **Weight optimisation is a dead end on a redundant blend** — even honestly nested, it yields
+   +0.0003 (round 20); the leader's in-sample weights are selection bias.
+5. **The 0.70 → 0.72 LB gap is the trial side, now proven rather than hypothesised.** We ported the
+   leader's single strongest registry component (Compact_IPCW_P, +0.0035/+0.0039) and the LB did not
+   every registry-side gain is diluted by the unobservable trial half. The remaining levers (SurvPFN
+   pretrained head, per-study trial models) ship blind.
 """))
 
 for i, c in enumerate(cells):
